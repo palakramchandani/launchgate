@@ -62,6 +62,13 @@ export function isUserContent(url: string) {
 
 export const isOfficial = (url: string, domains: string[]) => onDomain(url, domains) && !isUserContent(url);
 
+// Open-web search returns strangers' repositories and pages that merely use the same words.
+export function isRelated(page: Page, app: string, domains: string[]) {
+  if (/^https?:\/\/(www\.)?github\.com\/(?!orgs\/community\/)[^/]+\/[^/]+/i.test(page.url)) return false;
+  if (onDomain(page.url, domains)) return true;
+  return page.text.toLowerCase().split(app.toLowerCase()).length > 3;
+}
+
 // True only if the quote is really on a page we fetched. No model involved.
 export function quoteOnPage(evidence: { url: string; quote: string } | null, pages: Page[]) {
   if (!evidence) return false;

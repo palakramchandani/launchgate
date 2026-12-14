@@ -61,6 +61,12 @@ export const Attempt = z.object({
   // Set to true only when a real call with the new credentials succeeded.
   liveCheckPassed: z.boolean(),
   facts: z.array(z.string()).default([]),
+  startedAt: z.string().optional(),
+  humanSteps: z.array(z.string()).optional(), // where a person had to step in
+  // What the live token response showed. Yes or no only, never values.
+  token: z
+    .object({ expiresIn: z.enum(["yes", "no"]), refreshToken: z.enum(["yes", "no"]), refreshWorked: z.enum(["yes", "no", "not tried"]) })
+    .optional(),
 });
 export type Attempt = z.infer<typeof Attempt>;
 

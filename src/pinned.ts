@@ -3,17 +3,46 @@ import type { Access, Audience, GateKind } from "./schema.ts";
 // A claim written by hand. It passes the same checks as a model's claim against the freshly read page,
 // so it drops to unverified if the provider changes the wording.
 export type Fact = { text: string; evidence: { url: string; quote: string }; appliesTo: { audiences: Audience[]; access: Access[] } };
-type Pin = { pages: string[]; skip?: RegExp; gate?: Fact & { kind: GateKind }; timeToProduction?: Fact; gotchas?: Fact[] };
+type Step = Fact & { title: string; actor: "agent" | "human"; doneWhen: string };
+// steps, when given, replace the model's list, so the path is complete and in order.
+type Pin = { pages: string[]; skip?: RegExp; gate?: Fact & { kind: GateKind }; timeToProduction?: Fact; gotchas?: Fact[]; steps?: Step[] };
 
 const outsiders: Audience[] = ["customers", "public"];
 const slackLimits = "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps";
 const slackReview = "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide";
 const hubspotCap = "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits";
 const hubspotListing = "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements";
+const githubCreate = "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app";
+const githubAuthorize = "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps";
+const everyone = { audiences: [] as Audience[], access: [] as Access[] };
+const fact = (url: string, quote: string, text: string): Fact => ({ text, evidence: { url, quote }, appliesTo: everyone });
+const step = (title: string, actor: Step["actor"], doneWhen: string, f: Fact): Step => ({ ...f, title, actor, doneWhen });
 const googleRestricted = "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification";
 
 // Official pages that search tends to miss, and the facts on them that change the answer.
 export const PINNED: Record<string, Pin> = {
+  github: {
+    pages: [githubCreate, githubAuthorize],
+    // GitHub Apps and the self-hosted server edition are different products.
+    skip: /using-github-apps|\/enterprise-server|google-play/,
+    steps: [
+      step("Register the OAuth app", "human", "The app's settings page shows a client ID.",
+        fact(githubCreate, "In the left sidebar, click Developer settings. 03. In the left sidebar, click OAuth apps.", "Open Developer settings, then OAuth apps, and create a new OAuth app.")),
+      step("Generate a client secret", "human", "The secret is copied into your server's environment; it is not in your code.",
+        fact(githubAuthorize, "The client secret you received from GitHub for your OAuth app.", "Your app needs a client secret from GitHub.")),
+      step("Get the user's consent", "human", "GitHub returns to your callback URL with a code and the same state you sent.",
+        fact(githubAuthorize, "If the user accepts your request, GitHub redirects back to your site with a temporary code in a code parameter as well as the state you provided", "When the user accepts, GitHub redirects back to your site with a temporary code and the state you provided.")),
+      step("Exchange the code for a token", "agent", "The response contains an access token.",
+        fact(githubAuthorize, "Exchange this code for an access token:", "Exchange the temporary code for an access token.")),
+      step("Test with a real API call", "agent", "GET https://api.github.com/user returns your account.",
+        fact(githubAuthorize, "The access token allows you to make requests to the API on a behalf of a user.", "Use the access token to make a request to the API on behalf of the user.")),
+    ],
+    gotchas: [
+      fact(githubCreate, "You can enter up to 10 callback URLs.", "You can enter up to 10 callback URLs."),
+      fact(githubCreate, "Expire user access tokens is enabled by default.", "Expiring user access tokens is enabled by default, so your app has to handle refresh."),
+      fact(githubAuthorize, "The access token expires after eight hours, and the refresh token expires after six months without use.", "An expiring access token lasts eight hours; the refresh token expires after six months without use."),
+    ],
+  },
   slack: {
     pages: [slackLimits, slackReview],
     gate: {

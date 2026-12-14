@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-14",
+  "done": [
+    "Opened GitHub's new OAuth app form and filled in name, homepage URL and one redirect URI (screenshot at 17:01 IST)",
+    "Approved the read:user consent screen; the callback came back to http://localhost:3000/callback with a matching state",
+    "Exchanged the code for a token and GET https://api.github.com/user succeeded",
+    "Refreshed the token once and GET /user succeeded with the new one"
+  ],
+  "stoppedAt": null,
+  "gate": null,
+  "nextAction": "Nothing needed for a working test connection.",
+  "liveCheckPassed": true,
+  "facts": [
+    "Application name and Homepage URL are marked required; the description is optional.",
+    "The form allows up to 10 redirect URIs, with optional wildcard matching (unticked).",
+    "'Expire user access tokens' was ticked on the form; the form says this provides a refresh token.",
+    "'Enable Device Flow' was unticked.",
+    "Token response included expires_in: yes. Included refresh_token: yes.",
+    "One token refresh worked: yes.",
+    "No payment, sales call, ID check or provider review appeared for a read:user test connection on the developer's own account."
+  ],
+  "startedAt": "17:00 IST",
+  "humanSteps": [
+    "Signed in to GitHub",
+    "Clicked Register application",
+    "Generated the client secret",
+    "Copied the client ID and secret into .env",
+    "Clicked Authorize on the consent screen"
+  ],
+  "token": {
+    "expiresIn": "yes",
+    "refreshToken": "yes",
+    "refreshWorked": "yes"
+  }
+}

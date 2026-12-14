@@ -235,5 +235,45 @@
     "result": "Corrected",
     "change": "App verification now covers customer apps as well.",
     "handChecked": false
+  },
+  {
+    "id": 17,
+    "date": "2026-12-14",
+    "app": "github",
+    "topic": "Callback URL field",
+    "agentSaid": "There is one 'Authorization callback URL' field (setup instructions given in chat, based on Composio's GitHub page).",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "quote": "You may add up to 10 redirect URIs."
+    },
+    "sourceShowed": "The live form has 'Redirect URI' entries, up to 10, with optional wildcard matching. Composio's page (https://docs.composio.dev/toolkits/github) still names a single 'Authorization callback URL'.",
+    "result": "Corrected",
+    "change": "Recorded as a tested fact in the GitHub attempt.",
+    "handChecked": false,
+    "officialDocs": {
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "You can enter up to 10 callback URLs."
+    },
+    "guideSaid": "Nothing about how many redirect URIs are allowed."
+  },
+  {
+    "id": 18,
+    "date": "2026-12-14",
+    "app": "github",
+    "topic": "Token expiry missing",
+    "agentSaid": "Nothing: the GitHub guide does not mention redirect URI limits or token expiry.",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "quote": "This will provide a refresh_token which can be used to request an updated access token when this access token expires."
+    },
+    "sourceShowed": "Expiring tokens were ticked on the new app form, so a developer must handle refresh.",
+    "result": "Corrected",
+    "change": "Recorded as a tested fact in the GitHub attempt. Live check: the token response had expires_in and refresh_token, and one refresh worked.",
+    "handChecked": false,
+    "officialDocs": {
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "Expire user access tokens is enabled by default."
+    },
+    "guideSaid": "Nothing about token expiry or refresh."
   }
 ]

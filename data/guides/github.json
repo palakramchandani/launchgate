@@ -81,8 +81,8 @@
       "claim": {
         "text": "No page we read settles this.",
         "evidence": {
-          "url": "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
-          "quote": "This article applies to publishing apps in GitHub Marketplace only."
+          "url": "https://github.com/orgs/community/discussions/210534",
+          "quote": "A pending listing doesn’t stop people from installing your GitHub App. You can still share the app’s installation URL directly"
         },
         "appliesTo": {
           "audiences": [
@@ -90,7 +90,8 @@
           ],
           "access": []
         },
-        "label": "unverified"
+        "label": "unverified",
+        "why": "checker_rejected"
       }
     },
     {
@@ -138,39 +139,120 @@
   },
   "steps": [
     {
-      "text": "Navigate to your GitHub profile settings, then to Developer settings.",
+      "text": "Open Developer settings, then OAuth apps, and create a new OAuth app.",
       "evidence": {
-        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "01. In the upper-right corner of any page on GitHub, click your profile picture, then click\nSettings.\n02. In the left sidebar, click\nDeveloper settings."
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "quote": "In the left sidebar, click Developer settings. 03. In the left sidebar, click OAuth apps."
       },
       "appliesTo": {
         "audiences": [],
         "access": []
       },
-      "title": "Access Developer Settings",
+      "title": "Register the OAuth app",
       "actor": "human",
-      "doneWhen": "You are on the Developer settings page.",
+      "doneWhen": "The app's settings page shows a client ID.",
       "label": "sourced"
     },
     {
-      "text": "Register the new OAuth application.",
+      "text": "Your app needs a client secret from GitHub.",
       "evidence": {
-        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "03. In the left sidebar, click\nOAuth apps.\n04. Click\nNew OAuth App."
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "quote": "The client secret you received from GitHub for your OAuth app."
       },
       "appliesTo": {
         "audiences": [],
         "access": []
       },
-      "title": "Register Application",
+      "title": "Generate a client secret",
       "actor": "human",
-      "doneWhen": "The application is registered.",
+      "doneWhen": "The secret is copied into your server's environment; it is not in your code.",
+      "label": "sourced"
+    },
+    {
+      "text": "When the user accepts, GitHub redirects back to your site with a temporary code and the state you provided.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "quote": "If the user accepts your request, GitHub redirects back to your site with a temporary code in a code parameter as well as the state you provided"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Get the user's consent",
+      "actor": "human",
+      "doneWhen": "GitHub returns to your callback URL with a code and the same state you sent.",
+      "label": "sourced"
+    },
+    {
+      "text": "Exchange the temporary code for an access token.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "quote": "Exchange this code for an access token:"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Exchange the code for a token",
+      "actor": "agent",
+      "doneWhen": "The response contains an access token.",
+      "label": "sourced"
+    },
+    {
+      "text": "Use the access token to make a request to the API on behalf of the user.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "quote": "The access token allows you to make requests to the API on a behalf of a user."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Test with a real API call",
+      "actor": "agent",
+      "doneWhen": "GET https://api.github.com/user returns your account.",
       "label": "sourced"
     }
   ],
   "gotchas": [
     {
-      "text": "A user or organization can own up to 100 OAuth apps.",
+      "text": "You can enter up to 10 callback URLs.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "quote": "You can enter up to 10 callback URLs."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Expiring user access tokens is enabled by default, so your app has to handle refresh.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+        "quote": "Expire user access tokens is enabled by default."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "An expiring access token lasts eight hours; the refresh token expires after six months without use.",
+      "evidence": {
+        "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+        "quote": "The access token expires after eight hours, and the refresh token expires after six months without use."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "You can own up to 100 OAuth apps.",
       "evidence": {
         "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
         "quote": "A user or organization can own up to 100 OAuth apps."
@@ -182,10 +264,10 @@
       "label": "sourced"
     },
     {
-      "text": "OAuth apps can only act on behalf of a user.",
+      "text": "Starting January 5, 2027, newly registered OAuth apps will only support expiring user access tokens.",
       "evidence": {
-        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "OAuth apps can only act on behalf of a user while GitHub Apps can either act on behalf of a user or independently of a user."
+        "url": "https://developer.github.com/apps/building-oauth-apps/creating-an-oauth-app",
+        "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens."
       },
       "appliesTo": {
         "audiences": [],
@@ -194,34 +276,76 @@
       "label": "sourced"
     }
   ],
-  "blockers": [],
-  "attempt": null,
+  "blockers": [
+    {
+      "problem": "Account flagged",
+      "whatToDo": {
+        "text": "If your account is flagged, you cannot authorize third-party applications.",
+        "evidence": {
+          "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+          "quote": "If you see “This account is flagged, and therefore cannot authorize a third party application” while authorizing an OAuth app or choosing Continue with GitHub, your account has a restriction or is under review."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": {
+    "date": "2026-12-14",
+    "done": [
+      "Opened GitHub's new OAuth app form and filled in name, homepage URL and one redirect URI (screenshot at 17:01 IST)",
+      "Approved the read:user consent screen; the callback came back to http://localhost:3000/callback with a matching state",
+      "Exchanged the code for a token and GET https://api.github.com/user succeeded",
+      "Refreshed the token once and GET /user succeeded with the new one"
+    ],
+    "stoppedAt": null,
+    "gate": null,
+    "nextAction": "Nothing needed for a working test connection.",
+    "liveCheckPassed": true,
+    "facts": [
+      "Application name and Homepage URL are marked required; the description is optional.",
+      "The form allows up to 10 redirect URIs, with optional wildcard matching (unticked).",
+      "'Expire user access tokens' was ticked on the form; the form says this provides a refresh token.",
+      "'Enable Device Flow' was unticked.",
+      "Token response included expires_in: yes. Included refresh_token: yes.",
+      "One token refresh worked: yes.",
+      "No payment, sales call, ID check or provider review appeared for a read:user test connection on the developer's own account."
+    ],
+    "startedAt": "17:00 IST",
+    "humanSteps": [
+      "Signed in to GitHub",
+      "Clicked Register application",
+      "Generated the client secret",
+      "Copied the client ID and secret into .env",
+      "Clicked Authorize on the consent screen"
+    ],
+    "token": {
+      "expiresIn": "yes",
+      "refreshToken": "yes",
+      "refreshWorked": "yes"
+    }
+  },
   "sources": [
     "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps",
     "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
     "https://developer.github.com/apps/building-oauth-apps/creating-an-oauth-app",
-    "https://github.com/intrafind/ihub-apps/blob/main/docs/oauth-authorization-code.md",
-    "https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
-    "https://docs.github.com/en/enterprise-server@3.20/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+    "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
     "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
     "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
-    "https://docs.github.com/en/apps/using-github-apps/authorizing-github-apps",
-    "https://github.com/simonw/google-drive-to-sqlite/issues/10",
-    "https://github.com/rest-mail/rest-mail-mobile/issues/58",
-    "https://github.com/AnswerDotAI/gclientid",
-    "https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-github-marketplace-for-your-organizations",
-    "https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party",
-    "https://docs.github.com/enterprise-cloud@latest/apps/using-github-apps/installing-a-github-app-from-a-third-party",
     "https://github.com/orgs/community/discussions/169005",
     "https://github.com/orgs/community/discussions/210534",
-    "https://12-testers-for-14-days.github.io/blog/google-play-closed-testing-review-time"
+    "https://github.com/orgs/community/discussions/199902"
   ],
   "stats": {
-    "pages": 18,
-    "claims": 12,
-    "quoted": 6,
-    "onPage": 6,
-    "sourced": 4,
+    "pages": 10,
+    "claims": 19,
+    "quoted": 13,
+    "onPage": 13,
+    "sourced": 11,
     "community": 0,
     "unverified": 8
   },

@@ -5,7 +5,7 @@ import type { Composio, Extract, Llm, Page, Search } from "./providers.ts";
 import { checkPrompt, domainPrompt, renderPages, writePrompt } from "./prompts.ts";
 import { type Attempt, type Claim, Draft, type DraftClaim, type GateKind, GATES, type Guide, type Label, type Why } from "./schema.ts";
 import { selectPassages } from "./passages.ts";
-import { bareName, host, isOfficial, officialDomains, quoteOnPage, registrable } from "./verify.ts";
+import { bareName, host, isOfficial, isRelated, officialDomains, quoteOnPage, registrable } from "./verify.ts";
 
 export type Deps = {
   search: Search;
@@ -115,7 +115,7 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   }
   const pages: Page[] = [];
   for (const p of [first, ...results].flatMap((r) => r.slice(0, 3))) {
-    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && !pages.some((x) => x.url === p.url)) pages.push(p);
+    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, name, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
   }
   if (!pages.length) throw new Error(`Found no readable pages for "${name}"`);
 
@@ -132,10 +132,11 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
     draft.gates = [{ kind, status: "found", claim: fact }, ...draft.gates.filter((g) => g.kind !== kind)];
   }
   if (pin?.timeToProduction) draft.timeToProduction = { ...pin.timeToProduction };
+  if (pin?.steps) draft.steps = pin.steps.map((f) => ({ ...f }));
   draft.gotchas.unshift(...(pin?.gotchas ?? []).map((f) => ({ ...f })));
 
   // Who a pinned fact applies to was decided by hand, so the checker judges only the sentence.
-  const pinned = new Set([pin?.gate, pin?.timeToProduction, ...(pin?.gotchas ?? [])].flatMap((f) => (f ? [f.evidence.quote] : [])));
+  const pinned = new Set([pin?.gate, pin?.timeToProduction, ...(pin?.gotchas ?? []), ...(pin?.steps ?? [])].flatMap((f) => (f ? [f.evidence.quote] : [])));
 
   emit("Checking every quote against its page");
   const claims: DraftClaim[] = [

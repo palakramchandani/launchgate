@@ -8,6 +8,9 @@ Tells a developer what stands between them and a live OAuth app for a given prov
     npm run guide -- "Calendly"
     npm test
 
+    npm run dev               # guide pages at /guides/github
+    npm run github-oauth      # one real GitHub setup attempt, needs a GitHub OAuth app
+
 ## How evidence works
 - **tested**: recorded by hand in `data/attempts/<slug>.json` after a real setup attempt.
 - **sourced**: the quote is on a provider page (checked in code) and a second model pass agrees it supports the claim.

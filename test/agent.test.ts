@@ -4,15 +4,21 @@ import { generate, parseInput, type Deps } from "../src/generate.ts";
 import type { Llm } from "../src/providers.ts";
 import { composio, gemini, modelList, post } from "../src/providers.ts";
 import { verdict } from "../src/verdict.ts";
-import { isOfficial, officialDomains, quoteOnPage } from "../src/verify.ts";
+import { isOfficial, isRelated, officialDomains, quoteOnPage } from "../src/verify.ts";
 import { selectPassages } from "../src/passages.ts";
 import { finalize, NOT_PUBLISHED, restrictsUnlisted } from "../src/finalize.ts";
 import { PINNED } from "../src/pinned.ts";
+import { Attempt } from "../src/schema.ts";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
+import { check, codeFrom } from "../src/oauthCheck.ts";
 
 const official = "https://developers.example.com/oauth";
 const forum = "https://forum.other.net/t/1";
 const review = "Public apps must pass our review before other users can connect.";
 const rumour = "My review took about three weeks to come back.";
+const thread = `Example apps. Example forum. ${rumour} I build on Example.`;
 
 const claim = (text: string, url?: string, quote?: string, access: string[] = []) => ({
   text,
@@ -51,7 +57,7 @@ const deps = (llms: Llm[]): Deps => ({
   today: "2026-12-14",
   search: async () => [
     { url: official, title: "docs", text: `Example supports OAuth 2.0 for all apps.\n${review}` },
-    { url: forum, title: "forum", text: rumour },
+    { url: forum, title: "forum", text: thread },
   ],
 });
 
@@ -314,4 +320,65 @@ test("app verification covers customers as well as the public", async () => {
   const { g } = await oneGate("provider_review", "found", "Apps with sensitive scopes must pass an OAuth verification review.");
   g.gates.find((x) => x.kind === "provider_review")!.claim.appliesTo.audiences = ["public"];
   assert.equal(verdict(finalize(g), { audience: "customers", access: "read" }).tier, "review-gated");
+});
+
+const gh = (tokenReply: object) => {
+  const sent: string[] = [];
+  const fake = (async (url: string, init: RequestInit) => {
+    sent.push(`${url} ${init.body ?? ""}`);
+    return url.includes("access_token") ? Response.json(tokenReply) : Response.json({ id: 1 });
+  }) as typeof fetch;
+  return { sent, fake };
+};
+
+test("a callback with the wrong state is refused", () => {
+  assert.deepEqual(codeFrom(new URL("http://localhost:3000/callback?code=abc&state=other"), "mine"), { problem: "state did not match" });
+  assert.deepEqual(codeFrom(new URL("http://localhost:3000/callback?code=abc&state=mine"), "mine"), { code: "abc" });
+});
+
+test("the OAuth check reports yes or no and never returns a token", async () => {
+  const { sent, fake } = gh({ access_token: "tok-SECRET", expires_in: 28800, refresh_token: "ref-SECRET" });
+  const result = await check({ clientId: "id", clientSecret: "cs-SECRET" }, "c", "http://localhost:3000/callback", fake);
+  assert.deepEqual(result.token, { expiresIn: "yes", refreshToken: "yes", refreshWorked: "yes" });
+  assert.ok(result.apiCallPassed);
+  assert.ok(sent.some((s) => s.includes('"grant_type":"refresh_token"')));
+  assert.ok(!JSON.stringify(result).includes("SECRET"));
+});
+
+test("a failed token exchange is not a passing check", async () => {
+  const { fake } = gh({ error: "bad_verification_code" });
+  const result = await check({ clientId: "id", clientSecret: "s" }, "c", "u", fake);
+  assert.equal(result.apiCallPassed, false);
+  assert.match(result.problem!, /bad_verification_code/);
+});
+
+test("unrelated search results are dropped", () => {
+  const page = (url: string, text = "GitHub GitHub GitHub") => ({ url, title: "", text });
+  assert.ok(isRelated(page("https://docs.github.com/en/apps", ""), "GitHub", ["github.com"]));
+  assert.ok(isRelated(page("https://github.com/orgs/community/discussions/1", ""), "GitHub", ["github.com"]));
+  assert.ok(!isRelated(page("https://github.com/someone/project/issues/10"), "GitHub", ["github.com"]));
+  assert.ok(!isRelated(page("https://blog.test/google-play", "Play Store testers"), "GitHub", ["github.com"]));
+});
+
+test("a setup attempt keeps what the live check found", () => {
+  const saved = Attempt.parse({ date: "d", done: [], stoppedAt: null, gate: null, nextAction: "n", liveCheckPassed: true,
+    startedAt: "17:00 IST", humanSteps: ["Signed in"], token: { expiresIn: "yes", refreshToken: "yes", refreshWorked: "yes" } });
+  assert.equal(saved.token!.refreshWorked, "yes");
+  assert.deepEqual(saved.humanSteps, ["Signed in"]);
+});
+
+test("the guide page shows attempt facts as Tested", async () => {
+  const guide = await generate("Example", deps([llm(true)]));
+  const attempt = Attempt.parse({ date: "d", done: ["x"], stoppedAt: null, gate: null, nextAction: "n", liveCheckPassed: true, facts: ["Up to 10 redirect URIs."] });
+  const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt }));
+  assert.match(html, />Tested<\/span>Up to 10 redirect URIs\./);
+  assert.match(html, /A real API call with the new credentials succeeded/);
+});
+
+test("an unverified claim shows no source link", async () => {
+  const guide = await generate("Example", deps([llm(false)]));
+  const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt: null }));
+  assert.ok(guide.steps[0].evidence);
+  assert.ok(!html.includes("<a "));
+  assert.ok(!/<p[^>]*>(?:(?!<\/p>).)*<p/.test(html), "no paragraph inside a paragraph");
 });
