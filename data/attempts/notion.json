@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-14",
+  "done": [
+    "Signed in to Notion in Chrome and opened the New connection dialog (Developer tools, Developer connections)",
+    "Approved the consent screen; the callback came back to http://localhost:3000/callback with a matching state",
+    "Exchanged the code for a token and GET https://api.notion.com/v1/users/me succeeded",
+    "Refreshed the token once and the same call succeeded with the new one"
+  ],
+  "stoppedAt": null,
+  "gate": null,
+  "nextAction": "Nothing needed for a working test connection.",
+  "liveCheckPassed": true,
+  "facts": [
+    "The New connection dialog preselects 'API token'. A developer has to switch to 'OAuth' to connect other people's workspaces.",
+    "The dialog says OAuth 'Supports multiple workspaces and is Marketplace-eligible'; an API token is limited to one workspace.",
+    "The development workspace is chosen at creation and the dialog says it can't be changed later.",
+    "Creating a connection means agreeing to Notion's Developer Terms.",
+    "Token response included expires_in: no. Included refresh_token: yes.",
+    "One token refresh worked: yes."
+  ],
+  "startedAt": "18:05 IST",
+  "humanSteps": [
+    "Signed in to Notion",
+    "Created the OAuth connection and accepted the Developer Terms",
+    "Copied the client ID and secret into .env",
+    "Approved the consent screen"
+  ],
+  "token": {
+    "expiresIn": "no",
+    "refreshToken": "yes",
+    "refreshWorked": "yes"
+  }
+}

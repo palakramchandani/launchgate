@@ -19,7 +19,7 @@ import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
 import type { Claimed, Store } from "../src/store.ts";
 import type { Guide } from "../src/schema.ts";
-import { check, codeFrom } from "../src/oauthCheck.ts";
+import { APPS, check, codeFrom } from "../src/oauthCheck.ts";
 
 const official = "https://developers.example.com/oauth";
 const forum = "https://forum.other.net/t/1";
@@ -345,7 +345,7 @@ test("a callback with the wrong state is refused", () => {
 
 test("the OAuth check reports yes or no and never returns a token", async () => {
   const { sent, fake } = gh({ access_token: "tok-SECRET", expires_in: 28800, refresh_token: "ref-SECRET" });
-  const result = await check({ clientId: "id", clientSecret: "cs-SECRET" }, "c", "http://localhost:3000/callback", fake);
+  const result = await check(APPS.github, { clientId: "id", clientSecret: "cs-SECRET" }, "c", "http://localhost:3000/callback", fake);
   assert.deepEqual(result.token, { expiresIn: "yes", refreshToken: "yes", refreshWorked: "yes" });
   assert.ok(result.apiCallPassed);
   assert.ok(sent.some((s) => s.includes('"grant_type":"refresh_token"')));
@@ -354,7 +354,7 @@ test("the OAuth check reports yes or no and never returns a token", async () => 
 
 test("a failed token exchange is not a passing check", async () => {
   const { fake } = gh({ error: "bad_verification_code" });
-  const result = await check({ clientId: "id", clientSecret: "s" }, "c", "u", fake);
+  const result = await check(APPS.github, { clientId: "id", clientSecret: "s" }, "c", "u", fake);
   assert.equal(result.apiCallPassed, false);
   assert.match(result.problem!, /bad_verification_code/);
 });
@@ -499,4 +499,14 @@ test("a quote still matches inside a quoted block with bullets", () => {
 test("a review needed for outside users stays a gate even if a directory is mentioned", async () => {
   const both = "Submit for review to make your app available beyond your own organization or to list it in the app directory.";
   assert.equal((await oneGate("provider_review", "found", both)).gate.status, "found");
+});
+
+test("a provider that wants Basic auth keeps the secret out of the body", async () => {
+  let sent: any;
+  const fake = (async (url: string, init: any) =>
+    url.includes("token") ? ((sent = init), Response.json({ access_token: "t" })) : Response.json({ object: "user" })) as typeof fetch;
+  const result = await check(APPS.notion, { clientId: "id", clientSecret: "cs-SECRET" }, "c", "u", fake);
+  assert.ok(result.apiCallPassed);
+  assert.match(sent.headers.Authorization, /^Basic /);
+  assert.ok(!sent.body.includes("SECRET"));
 });

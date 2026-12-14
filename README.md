@@ -9,7 +9,7 @@ Tells a developer what stands between them and a live OAuth app for a given prov
     npm test
 
     npm run dev               # guide pages at /guides/github
-    npm run github-oauth      # one real GitHub setup attempt, needs a GitHub OAuth app
+    npm run attempt -- github # one real setup attempt, needs that app's client ID and secret in .env
 
 ## How evidence works
 - **tested**: recorded by hand in `data/attempts/<slug>.json` after a real setup attempt.

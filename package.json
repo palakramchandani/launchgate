@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "guide": "tsx --env-file=.env src/cli.ts",
-    "github-oauth": "tsx --env-file=.env scripts/github-oauth.ts",
+    "attempt": "tsx --env-file=.env scripts/oauth-attempt.ts",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "dev": "next dev",
