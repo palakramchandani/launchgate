@@ -20,7 +20,8 @@ Rules:
 - Look for review or verification before other people can use the app, user limits on unverified apps, fees, security assessments, domain verification and stated waiting times.
 - Gate status "not_found" is only for when a page says the requirement does not exist. Silence means "unknown".
 - Include one gate entry for each of: ${GATES.join(", ")}.
-- appliesTo limits a claim to some developers. audiences: ${AUDIENCES.join(", ")}. access: ${ACCESS.join(", ")}. Empty list means everyone. A review that is only for listing in a marketplace or directory has audiences ["public"]. A requirement that only matters once other organisations or the public use the app, such as app or publisher verification, has audiences ["customers","public"].
+- appliesTo limits a claim to some developers. audiences: ${AUDIENCES.join(", ")}. access: ${ACCESS.join(", ")}. Empty list means everyone. Listing in a marketplace or directory is optional: it is a gate only if a page says apps that are not listed are restricted, and then quote that sentence.
+- timeToProduction is the time until other people can use the app, not until it is listed. A requirement that only matters once other organisations or the public use the app, such as app or publisher verification, has audiences ["customers","public"].
 - A gate claim must be about that exact requirement. Asking for contact details or a policy form is not an identity check.
 - Steps: actor is "human" for signing in, accepting terms, payment, identity checks, CAPTCHA, recording a video or submitting for review. doneWhen is something the developer can observe.
 - Plain English. No marketing words.

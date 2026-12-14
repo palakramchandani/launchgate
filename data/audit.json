@@ -1,0 +1,224 @@
+[
+  {
+    "id": 1,
+    "date": "2026-12-14",
+    "app": "calendly",
+    "topic": "Gates with no evidence",
+    "agentSaid": "There is no payment required to create or register an OAuth app (and similar for five other gates).",
+    "source": null,
+    "sourceShowed": "No quote at all.",
+    "result": "Corrected",
+    "change": "Unknown gates now say \"No page we read settles this.\"",
+    "handChecked": false
+  },
+  {
+    "id": 2,
+    "date": "2026-12-14",
+    "app": "calendly",
+    "topic": "No approval process",
+    "agentSaid": "There is no formal 'approval' process for the app itself (in the unlabelled summary).",
+    "source": {
+      "url": "https://oauthpilot.hrudvibandla.com/guides/calendly",
+      "quote": "New apps get no API access until scopes are requested and the user approves them; users can decline scopes at install."
+    },
+    "sourceShowed": "A third-party page about user consent. It says nothing about Calendly reviewing apps.",
+    "result": "Corrected",
+    "change": "Removed the unlabelled summary.",
+    "handChecked": false
+  },
+  {
+    "id": 3,
+    "date": "2026-12-14",
+    "app": "calendly",
+    "topic": "Time estimate",
+    "agentSaid": "Approximately 1-2 hours to implement auth code and PKCE.",
+    "source": {
+      "url": "https://oauthpilot.hrudvibandla.com/guides/calendly",
+      "quote": "3. Implement auth code + PKCE (S256) 1-2 h"
+    },
+    "sourceShowed": "A third party's estimate, not verified, printed as the time to first connection.",
+    "result": "Corrected",
+    "change": "A time that is not verified is shown as not published, with a question to ask.",
+    "handChecked": false
+  },
+  {
+    "id": 4,
+    "date": "2026-12-14",
+    "app": "calendly",
+    "topic": "Time to production",
+    "agentSaid": "Unknown. While developers can switch an app from Sandbox to Production environment, the documentation does not specify if this triggers a waiting period or review. (labelled sourced)",
+    "source": {
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+      "quote": "Environment type: select Sandbox for development and testing, or Production when your app is ready for real users."
+    },
+    "sourceShowed": "No duration anywhere in the quote.",
+    "result": "Corrected",
+    "change": "A time needs a duration in the quote.",
+    "handChecked": false
+  },
+  {
+    "id": 5,
+    "date": "2026-12-14",
+    "app": "calendly",
+    "topic": "Off-topic text under open gates",
+    "agentSaid": "Payment unknown, labelled sourced: the documentation does not mention fees, though it notes webhooks are available on all plans.",
+    "source": {
+      "url": "https://developer.calendly.com/docs/api-guides/receive-data-from-scheduled-events-in-real-time-with-webhook-subscriptions",
+      "quote": "Webhooks are available on every plan, including Free."
+    },
+    "sourceShowed": "About webhooks, not the cost of an OAuth app.",
+    "result": "Corrected",
+    "change": "An open gate no longer keeps the model's sentence.",
+    "handChecked": false
+  },
+  {
+    "id": 6,
+    "date": "2026-12-14",
+    "app": "gmail",
+    "topic": "ID check found",
+    "agentSaid": "Verification requires confirming policy compliance, keeping contact information current, and providing detailed justification (shown as an identity check).",
+    "source": {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "quote": "Submitting your app for verification involves confirming policy compliance, keeping contact information current, using the Cloud Console Verification Center, declaring al"
+    },
+    "sourceShowed": "A submission checklist. No identity check.",
+    "result": "Corrected",
+    "change": "The checker is now told which gate a quote is meant to prove.",
+    "handChecked": false
+  },
+  {
+    "id": 7,
+    "date": "2026-12-14",
+    "app": "gmail",
+    "topic": "ID check found, second run",
+    "agentSaid": "Verification requires providing information to Google's Trust and Safety team to review your app's identity.",
+    "source": {
+      "url": "https://developers.google.com/health/app-verification",
+      "quote": "OAuth app verification: Google's Trust and Safety team reviews your app's identity, scopes, and other information you provide in the Google Cloud console."
+    },
+    "sourceShowed": "The app's identity, not the developer's, on a page for Google Health API.",
+    "result": "Corrected",
+    "change": "Tightened the ID check definition and skipped the Health API pages for Gmail.",
+    "handChecked": false
+  },
+  {
+    "id": 8,
+    "date": "2026-12-14",
+    "app": "gmail",
+    "topic": "Security assessment missing",
+    "agentSaid": "Payment unknown, and no sourced mention of the restricted-scope security assessment.",
+    "source": {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "quote": "Apps accessing restricted data from or through a third-party server must undergo an annual security assessment by a Google-approved third party."
+    },
+    "sourceShowed": "Google requires a yearly assessment. The page states no price.",
+    "result": "Corrected",
+    "change": "The official page is now always read. Payment stays unknown.",
+    "handChecked": false
+  },
+  {
+    "id": 9,
+    "date": "2026-12-14",
+    "app": "hubspot",
+    "topic": "Review gates everyone",
+    "agentSaid": "Review gate shown for team, customer and public apps.",
+    "source": {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "Once you submit your listing, the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+    },
+    "sourceShowed": "A review for marketplace listing.",
+    "result": "Corrected",
+    "change": "Listing is an optional milestone unless an official page restricts unlisted apps.",
+    "handChecked": false
+  },
+  {
+    "id": 10,
+    "date": "2026-12-14",
+    "app": "hubspot",
+    "topic": "Install cap missed",
+    "agentSaid": "Listing treated as visibility only.",
+    "source": {
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "quote": "apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace."
+    },
+    "sourceShowed": "Unlisted apps are capped, so listing does gate a launch.",
+    "result": "Corrected",
+    "change": "Added the page and a review gate for customer and public apps.",
+    "handChecked": false
+  },
+  {
+    "id": 11,
+    "date": "2026-12-14",
+    "app": "slack",
+    "topic": "Unlisted limits missed",
+    "agentSaid": "Review only needed to be listed.",
+    "source": {
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "quote": "The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request."
+    },
+    "sourceShowed": "Unlisted apps distributed outside their organisation can barely read message history.",
+    "result": "Corrected",
+    "change": "Added the page and a review gate for customer and public apps that read.",
+    "handChecked": false
+  },
+  {
+    "id": 12,
+    "date": "2026-12-14",
+    "app": "slack",
+    "topic": "Redirect tip read as domain verification",
+    "agentSaid": "Domain verification found: Redirect URIs must be limited to domain names in your direct control.",
+    "source": {
+      "url": "https://docs.slack.dev/concepts/security",
+      "quote": "Redirect URI security: Ensure the redirect URIs defined in your app are limited only to domain names in your direct control."
+    },
+    "sourceShowed": "Security advice. Nothing is verified.",
+    "result": "Corrected",
+    "change": "A domain gate quote must mention verification or DNS.",
+    "handChecked": false
+  },
+  {
+    "id": 13,
+    "date": "2026-12-14",
+    "app": "slack",
+    "topic": "Immediate install",
+    "agentSaid": "Development apps can be installed immediately in the development workspace.",
+    "source": {
+      "url": "https://slack.dev/tools/java-slack-sdk/guides/app-distribution",
+      "quote": "A newly created Slack app can only be installed in its development workspace in the beginning."
+    },
+    "sourceShowed": "No time stated.",
+    "result": "Corrected",
+    "change": "A time needs a duration in the quote.",
+    "handChecked": false
+  },
+  {
+    "id": 14,
+    "date": "2026-12-14",
+    "app": "github",
+    "topic": "No review needed",
+    "agentSaid": "Standard OAuth apps do not require a review process to be used. (gate ruled out)",
+    "source": {
+      "url": "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+      "quote": "This article applies to publishing apps in GitHub Marketplace only."
+    },
+    "sourceShowed": "Says what the article covers, not that review is unnecessary.",
+    "result": "Corrected",
+    "change": "Ruling a gate out needs words that deny it, and a gate quote must name the gate.",
+    "handChecked": false
+  },
+  {
+    "id": 15,
+    "date": "2026-12-14",
+    "app": "notion",
+    "topic": "\"Not required\" filed as a listing review",
+    "agentSaid": "Marketplace listing milestone: you can start authorization as soon as you configure the client credentials.",
+    "source": {
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "You can start authorization as soon as you configure the integration\u2019s client credentials and redirect URI; Marketplace submission or review is not required."
+    },
+    "sourceShowed": "The sentence says review is not needed.",
+    "result": "Corrected",
+    "change": "It is now the time to first connection.",
+    "handChecked": false
+  }
+]

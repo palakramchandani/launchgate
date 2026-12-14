@@ -77,20 +77,15 @@
     },
     {
       "kind": "provider_review",
-      "status": "found",
+      "status": "unknown",
       "claim": {
-        "text": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
-        "evidence": {
-          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-          "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace."
-        },
+        "text": "No page we read says an app that is not listed is restricted.",
+        "evidence": null,
         "appliesTo": {
-          "audiences": [
-            "public"
-          ],
+          "audiences": [],
           "access": []
         },
-        "label": "sourced"
+        "label": "unverified"
       }
     },
     {
@@ -108,90 +103,91 @@
       }
     }
   ],
+  "milestones": [
+    {
+      "text": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace. You can create and use a public connection without listing it."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
   "timeToFirstConnection": {
-    "text": "No page we read gives a time.",
-    "evidence": null,
+    "text": "You can start authorization as soon as you configure the integration's client credentials and redirect URI.",
+    "evidence": {
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required."
+    },
     "appliesTo": {
       "audiences": [],
       "access": []
     },
-    "label": "unverified",
-    "why": "no_quote"
+    "label": "sourced"
   },
   "timeToProduction": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "checker_rejected",
+    "ask": "Ask Notion: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
   },
   "steps": [
     {
-      "text": "Navigate to the Developer portal and select New connection.",
-      "evidence": {
-        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-        "quote": "Navigate to the Developer portal. On the Developer connections tab, select New connection."
-      },
-      "appliesTo": {
-        "audiences": [],
-        "access": []
-      },
-      "title": "Create Connection",
-      "actor": "human",
-      "doneWhen": "Connection is created in the portal",
-      "label": "unverified",
-      "why": "quote_not_on_page"
-    },
-    {
-      "text": "Configure the integration by choosing OAuth, adding redirect URIs, and setting the installation scope.",
-      "evidence": {
-        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-        "quote": "Under Authentication method, choose OAuth. Add your redirect URIs, set Installable into Any workspace, and select Create connection."
-      },
-      "appliesTo": {
-        "audiences": [],
-        "access": []
-      },
-      "title": "Configure Integration",
-      "actor": "human",
-      "doneWhen": "Integration is configured",
-      "label": "unverified",
-      "why": "quote_not_on_page"
-    },
-    {
-      "text": "Copy the OAuth client ID and client secret from the Configuration tab.",
-      "evidence": {
-        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-        "quote": "After creation, choose the connection’s capabilities on the Configuration tab. Then copy your OAuth client ID and OAuth client secret from the same tab."
-      },
-      "appliesTo": {
-        "audiences": [],
-        "access": []
-      },
-      "title": "Get Credentials",
-      "actor": "human",
-      "doneWhen": "Credentials are copied",
-      "label": "unverified",
-      "why": "quote_not_on_page"
-    },
-    {
-      "text": "Implement the OAuth flow by navigating the user to the authorization URL, exchanging the code for an access token, and storing the token.",
+      "text": "Create an OAuth integration in the Developer portal.",
       "evidence": {
         "url": "https://developers.notion.com/guides/authorization/overview",
-        "quote": "Navigate the user to the connection’s authorization URL. This URL is provided in the Developer portal."
+        "quote": "Navigate to the Developer portal and create a new OAuth integration."
       },
       "appliesTo": {
         "audiences": [],
         "access": []
       },
-      "title": "Implement OAuth Flow",
+      "title": "Create Integration",
       "actor": "human",
-      "doneWhen": "Access token is stored",
+      "doneWhen": "Integration is created in the Developer portal.",
       "label": "unverified",
-      "why": "checker_rejected"
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Configure the integration with redirect URIs and installation scope.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/authorization/overview",
+        "quote": "Fill out the form with your connection details, including your redirect URI(s) under the OAuth configuration section and the connection’s installation scope"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Configure OAuth",
+      "actor": "human",
+      "doneWhen": "Redirect URIs and scope are configured.",
+      "label": "sourced"
+    },
+    {
+      "text": "Implement the OAuth authorization flow.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "quote": "Implement the full OAuth 2.0 flow for your public connection."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Implement Flow",
+      "actor": "human",
+      "doneWhen": "Authorization flow is implemented and code is exchanged for a token.",
+      "label": "sourced"
     }
   ],
   "gotchas": [
@@ -214,31 +210,15 @@
         "quote": "If multiple members in a workspace want to use the same OAuth integration, each user needs to complete the authorization flow individually."
       },
       "appliesTo": {
-        "audiences": [],
+        "audiences": [
+          "team"
+        ],
         "access": []
       },
       "label": "sourced"
     }
   ],
-  "blockers": [
-    {
-      "problem": "Marketplace listing requires security review",
-      "whatToDo": {
-        "text": "Submit the public connection for a Notion security review.",
-        "evidence": {
-          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
-          "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace."
-        },
-        "appliesTo": {
-          "audiences": [
-            "public"
-          ],
-          "access": []
-        },
-        "label": "sourced"
-      }
-    }
-  ],
+  "blockers": [],
   "attempt": null,
   "sources": [
     "https://developers.notion.com/workers/guides/oauth",
@@ -251,18 +231,21 @@
     "https://notion.so/pricing",
     "https://www.notion.com/pricing/v2-plans",
     "https://www.notion.so/pricing?ai=true&lang=en-US",
+    "https://developers.notion.com/guides/get-started/publishing-integrations-to-notions-integration-gallery",
+    "https://developers.notion.com/guides/get-started/marketplace-listing.md",
+    "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
     "https://note.com/business_os/n/n6461df0be5f9?hl=en",
     "https://getkapsel.com/en/blog/notion-approval-workflow",
     "https://notionscheduler.app/blog/content-approval-workflow-notion"
   ],
   "stats": {
-    "pages": 13,
-    "claims": 15,
+    "pages": 16,
+    "claims": 14,
     "quoted": 8,
-    "onPage": 5,
-    "sourced": 4,
+    "onPage": 7,
+    "sourced": 6,
     "community": 0,
-    "unverified": 11
+    "unverified": 8
   },
   "model": "gemini-3.1-flash-lite"
 }

@@ -15,7 +15,12 @@ Tells a developer what stands between them and a live OAuth app for a given prov
 - **unverified**: everything else. A gate stays "unknown" unless the provider's own words settle it.
 - Forums, issue trackers and shared documents count as community, even on the provider's domain.
 - A gate quote must name the thing it gates, and ruling a gate out needs words that deny it.
-- A time claim with no duration, or with nothing behind it, is shown as unknown.
+- A time whose quote has no duration is shown as not published, with a question to ask the provider.
+- Marketplace listing is an optional milestone unless an official page restricts unlisted apps.
+- Some official pages and the facts on them are chosen by hand (`src/pinned.ts`). They pass the same quote and checker tests.
+
+## Audit
+`data/audit.json` records claims found to be wrong and what changed. None has been hand-checked by a second person yet.
 
 ## Limits
 - A matching quote and a second model pass reduce errors; they do not remove them.

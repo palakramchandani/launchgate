@@ -104,24 +104,26 @@
     }
   ],
   "timeToFirstConnection": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "no_quote",
+    "ask": "Ask Calendly: can a new OAuth app connect a test account right away, or is there a waiting step first?"
   },
   "timeToProduction": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "no_quote",
+    "ask": "Ask Calendly: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
   },
   "steps": [
     {
@@ -240,5 +242,6 @@
     "community": 0,
     "unverified": 10
   },
-  "model": "gemini-3.1-flash-lite"
+  "model": "gemini-3.1-flash-lite",
+  "milestones": []
 }

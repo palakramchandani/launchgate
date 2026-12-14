@@ -66,7 +66,8 @@ export type Attempt = z.infer<typeof Attempt>;
 
 // why says which check an unverified claim failed.
 export type Why = "no_quote" | "quote_not_on_page" | "checker_rejected" | "checker_unavailable";
-export type Claim = DraftClaim & { label: Label; why?: Why };
+// ask is the question to put to the provider when it publishes no answer.
+export type Claim = DraftClaim & { label: Label; why?: Why; ask?: string };
 
 export type Guide = {
   slug: string;
@@ -76,6 +77,7 @@ export type Guide = {
   supportsOAuth: Draft["supportsOAuth"];
   composio: { toolkit: string | null; authGuideUrl: string | null; status: "managed" | "not_managed" | "unknown"; apps: { id: string; isDefault: boolean }[] };
   gates: { kind: GateKind; status: "found" | "not_found" | "unknown"; claim: Claim }[];
+  milestones: Claim[]; // optional, such as a marketplace listing
   timeToFirstConnection: Claim;
   timeToProduction: Claim;
   steps: (Claim & { title: string; actor: "agent" | "human"; doneWhen: string })[];

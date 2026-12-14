@@ -6,6 +6,8 @@ import { composio, gemini, modelList, post } from "../src/providers.ts";
 import { verdict } from "../src/verdict.ts";
 import { isOfficial, officialDomains, quoteOnPage } from "../src/verify.ts";
 import { selectPassages } from "../src/passages.ts";
+import { NOT_PUBLISHED, restrictsUnlisted } from "../src/finalize.ts";
+import { PINNED } from "../src/pinned.ts";
 
 const official = "https://developers.example.com/oauth";
 const forum = "https://forum.other.net/t/1";
@@ -62,7 +64,7 @@ test("labels come from checks, not from the model", async () => {
   assert.equal(gate("sales_call").status, "unknown");
   assert.equal(g.timeToProduction.label, "community");
   assert.equal(g.timeToFirstConnection.label, "unverified");
-  assert.equal(g.timeToFirstConnection.text, "No page we read gives a time.");
+  assert.equal(g.timeToFirstConnection.text, NOT_PUBLISHED);
 });
 
 test("a rejecting checker leaves nothing sourced", async () => {
@@ -178,18 +180,43 @@ test("the checker is told which gate a quote is meant to prove", async () => {
   assert.ok(asked.includes("The provider requires the provider to review and approve the app"));
 });
 
-test("a listing review only gates public apps", async () => {
+test("a marketplace listing is an optional milestone, not a gate", async () => {
   const listing = "Every app goes through a review before it is listed in the Marketplace.";
-  const d = {
-    ...draft,
-    gates: [{ kind: "provider_review", status: "found", claim: claim("Review before listing", official, listing) }],
-  };
-  const g = await generate("Example", {
-    ...deps([{ ...llm(true), json: async (p) => (p.startsWith("You write") ? d : llm(true).json(p)) }]),
-    search: async () => [{ url: official, title: "docs", text: listing }],
+  const { gate, g } = await oneGate("provider_review", "found", listing);
+  assert.equal(gate.status, "unknown");
+  assert.equal(g.milestones[0].evidence!.quote, listing);
+  assert.notEqual(verdict(g, { audience: "public", access: "read" }).tier, "review-gated");
+});
+
+test("it stays a gate when unlisted apps are restricted", async () => {
+  const limit = "Apps not listed in the Marketplace are limited to 25 installs until they pass review.";
+  const { gate, g } = await oneGate("provider_review", "found", limit);
+  assert.equal(gate.status, "found");
+  assert.equal(g.milestones.length, 0);
+});
+
+test("a listing review time is not the time to production", async () => {
+  const slow = "Marketplace review takes up to 10 weeks for new submissions.";
+  const { g } = await oneGate("payment", "unknown", slow, "Claim", "Review takes up to 10 weeks.");
+  assert.equal(g.timeToProduction.text, NOT_PUBLISHED);
+  assert.equal(g.milestones.length, 1);
+});
+
+test("an unpublished time comes with a question for the provider", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  assert.match(g.timeToFirstConnection.ask!, /^Ask Example: .+\?$/);
+});
+
+test("pinned official pages are read and another product's page is skipped", async () => {
+  const seen: string[] = [];
+  await generate("Gmail", {
+    ...deps([llm(true)]),
+    search: async () => [{ url: "https://developers.google.com/health/app-verification", title: "", text: "health" }],
+    extract: async (urls) => urls.map((url) => ({ url, title: "", text: "Restricted scopes need a security assessment." })),
+    onPages: (_, pages) => seen.push(...pages.map((p) => p.url)),
   });
-  assert.equal(verdict(g, { audience: "public", access: "read" }).tier, "review-gated");
-  assert.equal(verdict(g, { audience: "team", access: "read" }).tier, "no-gate-found");
+  assert.ok(seen.some((u) => u.includes("restricted-scope-verification")));
+  assert.ok(!seen.some((u) => u.includes("/health/")));
 });
 
 test("an unverified claim says which check it failed", async () => {
@@ -203,8 +230,8 @@ test("a quote may run across numbered list items", () => {
   assert.ok(quoteOnPage({ url: official, quote: "In the sidebar, click Settings. In the sidebar, click OAuth apps." }, pages));
 });
 
-const oneGate = async (kind: string, status: string, quote: string, text = "Claim") => {
-  const d = { ...draft, gates: [{ kind, status, claim: claim(text, official, quote) }], timeToProduction: claim("It does not say.", official, quote) };
+const oneGate = async (kind: string, status: string, quote: string, text = "Claim", time = "It does not say.") => {
+  const d = { ...draft, gates: [{ kind, status, claim: claim(text, official, quote) }], timeToProduction: claim(time, official, quote) };
   const g = await generate("Example", {
     ...deps([{ ...llm(true), json: async (p) => (p.startsWith("You write") ? d : llm(true).json(p)) }]),
     search: async () => [{ url: official, title: "docs", text: quote }],
@@ -234,7 +261,7 @@ test("publisher verification does not gate a team-only app", async () => {
 test("a time claim without a duration is not a time", async () => {
   const { g } = await oneGate("payment", "unknown", "The documentation describes environments in detail.");
   assert.equal(g.timeToProduction.label, "unverified");
-  assert.equal(g.timeToProduction.text, "No page we read gives a time.");
+  assert.equal(g.timeToProduction.text, NOT_PUBLISHED);
 });
 
 test("a gate quote has to name the gate", async () => {
@@ -242,4 +269,43 @@ test("a gate quote has to name the gate", async () => {
   assert.equal(off.gate.status, "unknown");
   const on = await oneGate("provider_review", "found", "Every app is reviewed by our team before release.");
   assert.equal(on.gate.status, "found");
+});
+
+test("a sentence saying listing is not required is not a listing milestone", async () => {
+  const quote = "You can start as soon as you add a redirect URI; Marketplace review is not required.";
+  const { g } = await oneGate("payment", "unknown", quote, "Claim", "You can start right away.");
+  assert.equal(g.timeToProduction.label, "sourced");
+  assert.equal(g.milestones.length, 0);
+});
+
+test("a time needs the duration in the quote, not only in the sentence", async () => {
+  const { g } = await oneGate("payment", "unknown", "A new app can only be installed in its own workspace.", "Claim", "Installs immediately.");
+  assert.equal(g.timeToProduction.text, NOT_PUBLISHED);
+});
+
+test("a pinned fact is checked against the page like any other claim", async () => {
+  const fact = PINNED.slack.gate!;
+  const run = (text: string) =>
+    generate("slack.com", {
+      ...deps([llm(true)]),
+      search: async () => [{ url: "https://slack.com/x", title: "", text: "Slack" }],
+      extract: async () => [{ url: fact.evidence.url, title: "", text }],
+    });
+  const gate = async (text: string) => (await run(text)).gates.find((x) => x.kind === "provider_review")!;
+  const live = await gate(`${fact.evidence.quote} from two methods.`);
+  assert.equal(live.status, "found");
+  assert.equal(live.claim.label, "sourced");
+  assert.equal((await gate("The page was rewritten.")).status, "unknown");
+});
+
+test("an install cap on unlisted apps keeps the listing review a gate", () => {
+  for (const app of ["slack", "hubspot"] as const) {
+    const fact = PINNED[app].gate!;
+    assert.ok(restrictsUnlisted({ ...fact, label: "sourced" }), app);
+  }
+});
+
+test("a tip about redirect domains is not domain verification", async () => {
+  const tip = "Ensure the redirect URIs in your app are limited only to domain names in your direct control.";
+  assert.equal((await oneGate("domain_verification", "found", tip)).gate.status, "unknown");
 });

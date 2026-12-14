@@ -46,6 +46,14 @@ export const tavily = (key: string): Search => async (query, domains) => {
 // GEMINI_MODEL may list several ids, tried in order, because free-tier models are often busy.
 export const modelList = (value: string) => value.split(",").map((m) => m.trim()).filter(Boolean);
 
+export type Extract = (urls: string[]) => Promise<Page[]>;
+
+// Reads named pages, for the official ones search does not return.
+export const tavilyExtract = (key: string, f: typeof fetch = fetch): Extract => async (urls) => {
+  const data = await post("https://api.tavily.com/extract", { Authorization: `Bearer ${key}` }, { urls, format: "text" }, f);
+  return (data.results ?? []).map((r: any) => ({ url: r.url, title: "", text: r.raw_content ?? "" }));
+};
+
 export const gemini = (key: string, model: string, f: typeof fetch = fetch): Llm => ({
   name: model,
   maxInputChars: 80_000,

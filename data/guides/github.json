@@ -79,10 +79,10 @@
       "kind": "provider_review",
       "status": "unknown",
       "claim": {
-        "text": "GitHub Marketplace app reviews typically take 2 to 4 weeks, though they can take longer.",
+        "text": "No page we read settles this.",
         "evidence": {
-          "url": "https://github.com/orgs/community/discussions/210534",
-          "quote": "Two months is definitely longer than usual—Marketplace reviews typically take around 2 to 4 weeks."
+          "url": "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+          "quote": "This article applies to publishing apps in GitHub Marketplace only."
         },
         "appliesTo": {
           "audiences": [
@@ -90,14 +90,14 @@
           ],
           "access": []
         },
-        "label": "community"
+        "label": "unverified"
       }
     },
     {
       "kind": "domain_verification",
-      "status": "found",
+      "status": "unknown",
       "claim": {
-        "text": "Domain verification is required for publisher verification if you want to publish apps in the GitHub Marketplace.",
+        "text": "No page we read settles this.",
         "evidence": {
           "url": "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
           "quote": "Publisher verification ensures that GitHub has a way to contact you, that you've enabled two-factor authentication for your organization, and that your organization's domain has been verified."
@@ -108,39 +108,40 @@
           ],
           "access": []
         },
-        "label": "sourced"
+        "label": "unverified",
+        "why": "checker_rejected"
       }
     }
   ],
+  "milestones": [],
   "timeToFirstConnection": {
-    "text": "No page we read gives a time.",
-    "evidence": {
-      "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-      "quote": "11. Click Register application."
-    },
-    "appliesTo": {
-      "audiences": [],
-      "access": []
-    },
-    "label": "unverified",
-    "why": "checker_rejected"
-  },
-  "timeToProduction": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "no_quote",
+    "ask": "Ask GitHub: can a new OAuth app connect a test account right away, or is there a waiting step first?"
+  },
+  "timeToProduction": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask GitHub: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
   },
   "steps": [
     {
-      "text": "Navigate to Developer settings in your GitHub profile.",
+      "text": "Navigate to your GitHub profile settings, then to Developer settings.",
       "evidence": {
         "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "02. In the left sidebar, click Developer settings."
+        "quote": "01. In the upper-right corner of any page on GitHub, click your profile picture, then click\nSettings.\n02. In the left sidebar, click\nDeveloper settings."
       },
       "appliesTo": {
         "audiences": [],
@@ -148,31 +149,43 @@
       },
       "title": "Access Developer Settings",
       "actor": "human",
-      "doneWhen": "You are on the OAuth apps page.",
+      "doneWhen": "You are on the Developer settings page.",
       "label": "sourced"
     },
     {
       "text": "Register the new OAuth application.",
       "evidence": {
         "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "04. Click New OAuth App."
+        "quote": "03. In the left sidebar, click\nOAuth apps.\n04. Click\nNew OAuth App."
       },
       "appliesTo": {
         "audiences": [],
         "access": []
       },
-      "title": "Register App",
+      "title": "Register Application",
       "actor": "human",
-      "doneWhen": "The app is registered.",
+      "doneWhen": "The application is registered.",
       "label": "sourced"
     }
   ],
   "gotchas": [
     {
-      "text": "GitHub Apps are generally preferred over OAuth apps.",
+      "text": "A user or organization can own up to 100 OAuth apps.",
       "evidence": {
-        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps",
-        "quote": "In general, GitHub Apps are preferred to OAuth apps because they use fine-grained permissions, give more control over which repositories the app can access, and use short-lived tokens."
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+        "quote": "A user or organization can own up to 100 OAuth apps."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "OAuth apps can only act on behalf of a user.",
+      "evidence": {
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+        "quote": "OAuth apps can only act on behalf of a user while GitHub Apps can either act on behalf of a user or independently of a user."
       },
       "appliesTo": {
         "audiences": [],
@@ -181,25 +194,7 @@
       "label": "sourced"
     }
   ],
-  "blockers": [
-    {
-      "problem": "Marketplace review delays",
-      "whatToDo": {
-        "text": "If your Marketplace review is pending for more than 3 weeks, contact GitHub support.",
-        "evidence": {
-          "url": "https://github.com/orgs/community/discussions/169005",
-          "quote": "If it's been more than 3 weeks with no communication, you should contact GitHub directly"
-        },
-        "appliesTo": {
-          "audiences": [
-            "public"
-          ],
-          "access": []
-        },
-        "label": "community"
-      }
-    }
-  ],
+  "blockers": [],
   "attempt": null,
   "sources": [
     "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps",
@@ -214,18 +209,21 @@
     "https://github.com/simonw/google-drive-to-sqlite/issues/10",
     "https://github.com/rest-mail/rest-mail-mobile/issues/58",
     "https://github.com/AnswerDotAI/gclientid",
+    "https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-github-marketplace-for-your-organizations",
+    "https://docs.github.com/en/apps/using-github-apps/installing-a-github-app-from-a-third-party",
+    "https://docs.github.com/enterprise-cloud@latest/apps/using-github-apps/installing-a-github-app-from-a-third-party",
     "https://github.com/orgs/community/discussions/169005",
     "https://github.com/orgs/community/discussions/210534",
     "https://12-testers-for-14-days.github.io/blog/google-play-closed-testing-review-time"
   ],
   "stats": {
-    "pages": 15,
+    "pages": 18,
     "claims": 12,
-    "quoted": 7,
-    "onPage": 7,
+    "quoted": 6,
+    "onPage": 6,
     "sourced": 4,
-    "community": 2,
-    "unverified": 6
+    "community": 0,
+    "unverified": 8
   },
   "model": "gemini-3.1-flash-lite"
 }

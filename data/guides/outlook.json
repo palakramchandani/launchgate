@@ -89,18 +89,13 @@
       "kind": "provider_review",
       "status": "unknown",
       "claim": {
-        "text": "Generally no verification is required for Graph API, but store listing requires a review process.",
-        "evidence": {
-          "url": "https://learn.microsoft.com/en-us/answers/questions/1519673/is-there-a-review-process-for-publishing-web-apps",
-          "quote": "otherwise, generally no verification process required to use Microsoft Graph API. If you plan to publish app such as Teams app, Outlook add-in to the relevant Microsoft store, there will be verification process"
-        },
+        "text": "No page we read says an app that is not listed is restricted.",
+        "evidence": null,
         "appliesTo": {
-          "audiences": [
-            "public"
-          ],
+          "audiences": [],
           "access": []
         },
-        "label": "community"
+        "label": "unverified"
       }
     },
     {
@@ -124,24 +119,26 @@
     }
   ],
   "timeToFirstConnection": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "no_quote",
+    "ask": "Ask Outlook: can a new OAuth app connect a test account right away, or is there a waiting step first?"
   },
   "timeToProduction": {
-    "text": "No page we read gives a time.",
+    "text": "Not published in the pages we read.",
     "evidence": null,
     "appliesTo": {
       "audiences": [],
       "access": []
     },
     "label": "unverified",
-    "why": "no_quote"
+    "why": "no_quote",
+    "ask": "Ask Outlook: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
   },
   "steps": [
     {
@@ -250,12 +247,28 @@
   ],
   "stats": {
     "pages": 15,
-    "claims": 13,
+    "claims": 14,
     "quoted": 9,
     "onPage": 8,
     "sourced": 4,
     "community": 4,
-    "unverified": 5
+    "unverified": 6
   },
-  "model": "gemini-3.1-flash-lite"
+  "model": "gemini-3.1-flash-lite",
+  "milestones": [
+    {
+      "text": "Generally no verification is required for Graph API, but store listing requires a review process.",
+      "evidence": {
+        "url": "https://learn.microsoft.com/en-us/answers/questions/1519673/is-there-a-review-process-for-publishing-web-apps",
+        "quote": "otherwise, generally no verification process required to use Microsoft Graph API. If you plan to publish app such as Teams app, Outlook add-in to the relevant Microsoft store, there will be verification process"
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "community"
+    }
+  ]
 }

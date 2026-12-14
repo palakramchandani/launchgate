@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { generate } from "./generate.ts";
-import { composio, gemini, groq, modelList, tavily, type Llm } from "./providers.ts";
+import { composio, gemini, groq, modelList, tavily, tavilyExtract, type Llm } from "./providers.ts";
 import { Attempt, ACCESS, AUDIENCES } from "./schema.ts";
 import { verdict } from "./verdict.ts";
 
@@ -19,6 +19,7 @@ if (!llms.length) throw new Error("Set GEMINI_API_KEY or GROQ_API_KEY in .env");
 
 const guide = await generate(input, {
   search: tavily(env.TAVILY_API_KEY),
+  extract: tavilyExtract(env.TAVILY_API_KEY),
   llms,
   composio: env.COMPOSIO_API_KEY ? composio(env.COMPOSIO_API_KEY) : undefined,
   attempt: async (slug) => {
