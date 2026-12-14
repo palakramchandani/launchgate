@@ -1,0 +1,307 @@
+{
+  "slug": "asana",
+  "app": "Asana",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "asana.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "asana",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_Pi36M5g_kXOp",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "found",
+      "claim": {
+        "text": "Apps must be submitted for review if they are to be listed in the App Directory or made available to users outside the developer's own organization.",
+        "evidence": {
+          "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+          "quote": "Submitting your app for review is not required to obtain a token. You only need to submit your app if you intend to: Make your app available to users in any Asana workspace, beyond your own organization or development environment"
+        },
+        "appliesTo": {
+          "audiences": [
+            "customers",
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "milestones": [],
+  "timeToFirstConnection": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "ask": "Ask Asana: can a new OAuth app connect a test account right away, or is there a waiting step first?"
+  },
+  "timeToProduction": {
+    "text": "Initial response on app submissions is aimed for within one week.",
+    "evidence": {
+      "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+      "quote": "We aim to provide an initial response on app submissions within one week. However, the review timeline may vary depending on the complexity of the app."
+    },
+    "appliesTo": {
+      "audiences": [
+        "customers",
+        "public"
+      ],
+      "access": []
+    },
+    "label": "sourced"
+  },
+  "steps": [
+    {
+      "text": "Register the application in the developer console to receive a client ID and client secret.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth#request",
+        "quote": "You must first register your application with Asana to receive a client ID and client secret. To do so, first visit the developer console and select Create new app"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register App",
+      "actor": "human",
+      "doneWhen": "Client ID and Client Secret are generated.",
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect the user to the authorization endpoint to grant access.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth#request",
+        "quote": "The user is taken to the user authorization endpoint, which displays a page that asks the user if they would like to grant access to your third-party application"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "User Authorization",
+      "actor": "human",
+      "doneWhen": "User clicks Allow and is redirected back to the app with a code.",
+      "label": "sourced"
+    },
+    {
+      "text": "Exchange the authorization code for an access token.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth#request",
+        "quote": "The application makes a request to the token exchange endpoint to exchange that code, along with the application's client secret, for two tokens"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Token Exchange",
+      "actor": "agent",
+      "doneWhen": "Access token and refresh token are received.",
+      "label": "sourced"
+    },
+    {
+      "text": "Use the access token in the Authorization header for API requests.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth",
+        "quote": "Instead, the application gets a token, which can be used in subsequent API calls through the addition of an Authorization header: -H \"Authorization: Bearer ACCESS_TOKEN\""
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "API Call",
+      "actor": "agent",
+      "doneWhen": "API request returns a successful response.",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Access tokens expire after one hour.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth#request",
+        "quote": "An access token (i.e., a bearer token, which lasts an hour)"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Token requests cannot be made from a browser.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/getting-started-with-asana-oauth",
+        "quote": "Note: Asana OAuth currently does not support making token requests from a browser for security reasons."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect URIs must be HTTPS for non-native applications.",
+      "evidence": {
+        "url": "https://developers.asana.com/docs/oauth#request",
+        "quote": "For security reasons, non-native applications must supply a \"https\" URL"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "App submission review can take longer than one week for complex apps.",
+      "whatToDo": {
+        "text": "Ensure the app follows all app listing guidelines and perform a thorough self-QA review before submitting.",
+        "evidence": {
+          "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+          "quote": "Before submitting your app, we recommend that you perform a self-QA review by thoroughly testing your app experiences, marketing copy, authorization, and security best practices."
+        },
+        "appliesTo": {
+          "audiences": [
+            "customers",
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "quote_not_on_page"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developers.asana.com/jd/docs/oauth-scopes",
+    "https://developers.asana.com/docs/oauth",
+    "https://developers.asana.com/docs/getting-started-with-asana-oauth",
+    "https://developers.asana.com/docs/oauth#request",
+    "https://forum.asana.com/t/new-oauth-permission-scopes",
+    "https://developers.asana.com/docs/openid-connect.md",
+    "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+    "https://developers.asana.com/docs/publish-your-app?language=en",
+    "https://developers.asana.com/docs/building-app-components.md",
+    "https://developers.asana.com/docs/using-bots",
+    "https://developers.asana.com/docs/bots-and-scopes",
+    "https://forum.asana.com/t/feature-request-read-only-oauth-scope-for-enhanced-security/1045862",
+    "https://forum.asana.com/t/asana-marketplace-redirection-to-organization-marketplace/145409",
+    "https://asana.com/apps/happyfox",
+    "https://www.asana.com/features/admin-security",
+    "https://blinkmetrics.com/asana-approval-cycle-time",
+    "https://blinkmetrics.com/asana-approval-bottleneck",
+    "https://forum.asana.com/t/app-approval-taking-too-long/900643"
+  ],
+  "stats": {
+    "pages": 18,
+    "claims": 16,
+    "quoted": 11,
+    "onPage": 9,
+    "sourced": 8,
+    "community": 0,
+    "unverified": 8
+  },
+  "model": "gemini-3.1-flash-lite",
+  "liveChecks": [
+    {
+      "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://developers.asana.com/docs/oauth#request",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://developers.asana.com/docs/getting-started-with-asana-oauth",
+      "ok": true,
+      "detail": "page is live"
+    }
+  ]
+}

@@ -5,6 +5,8 @@ const norm = (s: string) =>
   s
     // Page text arrives as markdown. Keep the words of a link and drop its address.
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    // Quoted blocks arrive with ">" at the start of every line.
+    .replace(/(^|\n)([ \t]*>)+[ \t]?/g, "$1")
     // A quote that runs across list items has the same words without the numbers and bullets.
     .replace(/(^|\n)[ \t]*(\d{1,2}\.|[-+•*])[ \t]+/g, "$1")
     .replace(/(^|[.:] )\d{1,2}\. /g, "$1")

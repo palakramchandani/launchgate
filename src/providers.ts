@@ -27,7 +27,9 @@ export async function post(url: string, headers: Record<string, string>, body: u
     // A used-up daily quota will not come back in a few seconds.
     const daily = res.status === 429 && /PerDay|per day/i.test(text);
     if (!daily && (res.status === 429 || res.status >= 500) && attempt < 3) {
-      await sleep(waitMs * attempt);
+      // Services that limit tokens per minute say how long to wait.
+      const asked = Number(res.headers.get("retry-after")) * 1000;
+      await sleep(Math.min(Math.max(asked || 0, waitMs * attempt), 45_000));
       continue;
     }
     throw new Error(`${new URL(url).host} returned ${res.status}${daily ? " (daily free quota used up)" : ""}: ${text.slice(0, 300)}`);

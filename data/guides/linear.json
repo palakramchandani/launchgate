@@ -1,0 +1,309 @@
+{
+  "slug": "linear",
+  "app": "Linear",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "linear.app"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "linear",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_Ql0MuuJ5mmE7",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "not_found",
+      "claim": {
+        "text": "There is no cost to develop agents in Linear.",
+        "evidence": {
+          "url": "https://linear.app/developers/agents?noRedirect=1",
+          "quote": "It does not cost anything to develop agents in Linear."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": {
+          "url": "https://linear.app/developers/agents?noRedirect=1",
+          "quote": "To make your agent available to other workspaces, submit your agent to Linear’s integration directory."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "milestones": [],
+  "timeToFirstConnection": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask Linear: can a new OAuth app connect a test account right away, or is there a waiting step first?"
+  },
+  "timeToProduction": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask Linear: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
+  },
+  "steps": [
+    {
+      "text": "Create a new Application and configure the settings.",
+      "evidence": {
+        "url": "https://linear.app/developers/agents?noRedirect=1",
+        "quote": "Create a new Application and configure the settings as you would for a standard OAuth application."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register the app",
+      "actor": "human",
+      "doneWhen": "The application is created in Linear settings.",
+      "label": "sourced"
+    },
+    {
+      "text": "Obtain the Client ID from the application settings.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "client_id | (required) Client ID provided when you create the OAuth2 Application"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Get credentials",
+      "actor": "human",
+      "doneWhen": "Client ID is retrieved.",
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect the user to the Linear authorization URL.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "Redirect user access requests to Linear"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Send user to consent screen",
+      "actor": "human",
+      "doneWhen": "User is redirected to Linear.",
+      "label": "sourced"
+    },
+    {
+      "text": "Exchange the authorization code for an access token.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "After receiving the code, you can exchange it for a Linear API access token:"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Exchange code for token",
+      "actor": "agent",
+      "doneWhen": "Access token is received.",
+      "label": "sourced"
+    },
+    {
+      "text": "Use the access token to make API requests.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "Once you have obtained a valid access token, you can make a request to Linear’s GraphQL API."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "First API call",
+      "actor": "agent",
+      "doneWhen": "API request returns data.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Access tokens expire after 24 hours and require refreshing.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "The access token is valid for 24 hours and will need to be refreshed when it expires."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect URIs must be configured in the application settings.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-2-0-authentication",
+        "quote": "Create a new OAuth2 Application and configure the redirect callback URLs to your application."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Request scopes in the authorization request, not the manifest.",
+      "evidence": {
+        "url": "https://linear.app/developers/oauth-app-manifests",
+        "quote": "Request scopes in the authorization or client-credentials request, not the manifest."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Client credentials grant type not enabled.",
+      "whatToDo": {
+        "text": "You must toggle on client credentials tokens in the app settings.",
+        "evidence": {
+          "url": "https://linear.app/developers/oauth-2-0-authentication",
+          "quote": "You must first toggle on client credentials tokens for your OAuth2 app when creating or editing the app in Linear"
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://linear.app/developers/oauth-app-manifests",
+    "https://linear.app/developers/oauth-2-0-authentication",
+    "https://linear.app/developers/graphql",
+    "https://linear.app/developers/oauth-actor-authorization",
+    "https://linear.app/integrations/sentry-agent",
+    "https://linear.app/developers/oauth-app-manifests.md",
+    "https://linear.app/docs/usage-and-limits",
+    "http://linear.app/security",
+    "https://linear.app/security.md",
+    "https://linear.app/docs/team-issue-limit",
+    "https://linear.app/developers/agents?noRedirect=1",
+    "https://linear.app/docs/review-agent"
+  ],
+  "stats": {
+    "pages": 12,
+    "claims": 17,
+    "quoted": 11,
+    "onPage": 11,
+    "sourced": 10,
+    "community": 0,
+    "unverified": 7
+  },
+  "model": "gemini-3.1-flash-lite",
+  "liveChecks": [
+    {
+      "url": "https://linear.app/developers/agents?noRedirect=1",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://linear.app/developers/oauth-2-0-authentication",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://linear.app/developers/oauth-app-manifests",
+      "ok": true,
+      "detail": "page is live"
+    }
+  ]
+}

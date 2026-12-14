@@ -60,7 +60,8 @@ async function ask<T>(deps: Deps, schema: z.ZodType<T>, build: (maxChars: number
         const parsed = schema.safeParse(await llm.json(build(llm.maxInputChars) + feedback));
         if (parsed.success) return { value: parsed.data, model: llm.name };
         feedback = `\n\nYour last reply did not match the format: ${parsed.error.message.slice(0, 600)}`;
-        errors.push(`${llm.name}: wrong format`);
+        const issue = parsed.error.issues[0];
+        errors.push(`${llm.name}: wrong format at ${issue?.path.join(".") || "top level"}`);
       } catch (e) {
         errors.push(`${llm.name}: ${(e as Error).message}`);
         break;
@@ -115,7 +116,7 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   }
   const pages: Page[] = [];
   for (const p of [first, ...results].flatMap((r) => r.slice(0, 3))) {
-    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, name, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
+    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && !/deprecat/i.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, name, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
   }
   if (!pages.length) throw new Error(`Found no readable pages for "${name}"`);
 

@@ -24,6 +24,8 @@ Rules:
 - timeToProduction is the time until other people can use the app, not until it is listed. A requirement that only matters once other organisations or the public use the app, such as app or publisher verification, has audiences ["customers","public"].
 - A gate claim must be about that exact requirement. Asking for contact details or a policy form is not an identity check.
 - Steps: actor is "human" for signing in, accepting terms, payment, identity checks, CAPTCHA, recording a video or submitting for review. doneWhen is something the developer can observe.
+- Steps cover the whole path in order: registering the app, getting the client ID and secret, sending the user to the consent screen, exchanging the code for a token, and a first API call. Write one step for each that a page supports.
+- Gotchas worth looking for: token expiry and refresh, redirect URI rules, scope rules, limits on new or unlisted apps.
 - Plain English. No marketing words.
 Reply with JSON only:
 {"supportsOAuth": "yes"|"no"|"unknown", "oauthEvidence": evidence|null,

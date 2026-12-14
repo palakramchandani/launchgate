@@ -14,6 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
 import { answer } from "../src/words.ts";
+import { findGuide } from "../src/library.ts";
 import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
 import type { Claimed, Store } from "../src/store.ts";
@@ -467,4 +468,35 @@ test("the answer says when more access brings more gates", async () => {
   const g = await generate("Example", deps([llm(true)]));
   assert.deepEqual(answer(g, { audience: "public", access: "read" }).more, ["reading sensitive data"]);
   assert.deepEqual(answer(g, { audience: "public", access: "read_sensitive" }).more, []);
+});
+
+test("a database error does not crash a guide page", async () => {
+  const broken = { ...memoryStore().store, get: async () => { throw new Error("Database returned 404"); } };
+  assert.equal(await findGuide("nope", broken), null);
+});
+
+test("a rate limit that says how long to wait is obeyed", async () => {
+  let calls = 0;
+  const started = Date.now();
+  const fake = (async () => (++calls < 2 ? new Response("slow", { status: 429, headers: { "retry-after": "1" } }) : Response.json({}))) as typeof fetch;
+  await post("https://x.test", {}, {}, fake, 1);
+  assert.ok(Date.now() - started >= 900);
+});
+
+test("deprecated documentation is not used", async () => {
+  const seen: string[] = [];
+  await generate("Example", { ...deps([llm(true)]),
+    search: async () => [{ url: "https://developers.example.com/oauth-deprecated", title: "", text: "Example Example Example" }, { url: official, title: "", text: "Example supports OAuth 2.0 for all apps." }],
+    onPages: (_, pages) => seen.push(...pages.map((p) => p.url)) });
+  assert.deepEqual(seen, [official]);
+});
+
+test("a quote still matches inside a quoted block with bullets", () => {
+  const pages = [{ url: official, title: "", text: "Submit only if you intend to:\n> \n> - Make your app available to users beyond your own organization" }];
+  assert.ok(quoteOnPage({ url: official, quote: "Submit only if you intend to: Make your app available to users beyond your own organization" }, pages));
+});
+
+test("a review needed for outside users stays a gate even if a directory is mentioned", async () => {
+  const both = "Submit for review to make your app available beyond your own organization or to list it in the app directory.";
+  assert.equal((await oneGate("provider_review", "found", both)).gate.status, "found");
 });

@@ -19,7 +19,8 @@ export async function fileGuide(slug: string): Promise<Guide | null> {
 
 export async function findGuide(slug: string, store: Store | null): Promise<Guide | null> {
   if (!validSlug(slug)) return null;
-  return (await fileGuide(slug)) ?? (await store?.get(slug)) ?? null;
+  // If the database cannot be read, the page is "not found" and not a crash.
+  return (await fileGuide(slug)) ?? (await store?.get(slug).catch(() => null)) ?? null;
 }
 
 export async function allGuides(store: Store | null): Promise<Guide[]> {

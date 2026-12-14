@@ -275,5 +275,35 @@
       "quote": "Expire user access tokens is enabled by default."
     },
     "guideSaid": "Nothing about token expiry or refresh."
+  },
+  {
+    "id": 19,
+    "date": "2026-12-14",
+    "app": "asana",
+    "topic": "Review requirement missed",
+    "agentSaid": "Provider review unknown: no page we read settles this.",
+    "source": {
+      "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
+      "quote": "Make your app available to users in any Asana workspace, beyond your own organization or development environment"
+    },
+    "sourceShowed": "Review is required before people outside your organisation can use the app. The quote was rejected only because of the page's quoting marks.",
+    "result": "Corrected",
+    "change": "Quote matching now handles quoted blocks. The review is a gate for customer and public apps.",
+    "handChecked": false
+  },
+  {
+    "id": 20,
+    "date": "2026-12-14",
+    "app": "linear",
+    "topic": "Deprecated page used",
+    "agentSaid": "Do not request the admin scope if your application uses the actor=app parameter.",
+    "source": {
+      "url": "https://linear.app/docs/agents-api-deprecated",
+      "quote": "It is not possible to request \\admin\\ scope with \\actor=app\\"
+    },
+    "sourceShowed": "The page is marked deprecated in its own address.",
+    "result": "Corrected",
+    "change": "Pages with deprecated in their address are no longer read.",
+    "handChecked": false
   }
 ]

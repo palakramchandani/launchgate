@@ -9,11 +9,13 @@ const DURATION = /\d|\b(minutes?|hours?|days?|weeks?|months?|immediate(ly)?|inst
 export const NOT_PUBLISHED = "Not published in the pages we read.";
 // "Listing is not required" mentions the marketplace without being a listing review.
 const NOT_NEEDED = /\b(not (required|needed)|optional|without being listed|no (review|listing))\b/i;
+// Needed before people outside your organisation can use the app: that is a launch gate, listed or not.
+const OUTSIDERS = /\b(beyond|outside) (of )?your (own )?(organi[sz]ation|workspace|team)|users in any [^.]{0,30}workspace/i;
 const NO_GATE = "No page we read says an app that is not listed is restricted.";
 
 const about = (c: Claim) => `${c.text} ${c.evidence?.quote ?? ""}`;
 export const restrictsUnlisted = (c: Claim) => UNLISTED.test(about(c)) && HELD_BACK.test(about(c));
-const onlyListing = (text: string, c: Claim) => LISTING.test(text) && !restrictsUnlisted(c) && !NOT_NEEDED.test(about(c));
+const onlyListing = (text: string, c: Claim) => LISTING.test(text) && !restrictsUnlisted(c) && !NOT_NEEDED.test(about(c)) && !OUTSIDERS.test(about(c));
 
 const blank = (text: string): Claim => ({ text, evidence: null, appliesTo: { audiences: [], access: [] }, label: "unverified" });
 
