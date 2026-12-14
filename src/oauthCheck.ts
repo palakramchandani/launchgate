@@ -6,7 +6,6 @@ export type OAuthApp = {
   tokenUrl: string;
   credentials: "body" | "basic"; // where the client secret goes
   form?: boolean; // the token request is form-encoded, not JSON
-  redirectUri?: string; // when the provider will not accept http://localhost
   testUrl: string;
   testHeaders?: Record<string, string>;
   passes: (data: any) => boolean;
@@ -42,17 +41,6 @@ export const APPS: Record<string, OAuthApp> = {
     form: true,
     testUrl: "https://gmail.googleapis.com/gmail/v1/users/me/profile",
     passes: (d) => typeof d.historyId === "string",
-  },
-  slack: {
-    name: "Slack",
-    authorizeUrl: "https://slack.com/oauth/v2/authorize",
-    authorizeParams: { scope: "team:read" },
-    tokenUrl: "https://slack.com/api/oauth.v2.access",
-    credentials: "body",
-    form: true,
-    redirectUri: "https://launchgate-tau.vercel.app/oauth/callback",
-    testUrl: "https://slack.com/api/auth.test",
-    passes: (d) => d.ok === true,
   },
 };
 

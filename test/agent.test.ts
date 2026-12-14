@@ -19,7 +19,6 @@ import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
 import type { Claimed, Store } from "../src/store.ts";
 import type { Guide } from "../src/schema.ts";
-import { GET as forward } from "../app/oauth/callback/route.ts";
 import { APPS, check, codeFrom } from "../src/oauthCheck.ts";
 
 const official = "https://developers.example.com/oauth";
@@ -520,8 +519,3 @@ test("a provider that wants a form-encoded token request gets one", async () => 
   assert.equal(new URLSearchParams(sent.body).get("grant_type"), "authorization_code");
 });
 
-test("the HTTPS forwarder only ever sends the sign-in to this machine", () => {
-  const res = forward(new Request("https://x.test/oauth/callback?code=c&state=s&next=https://evil.test"));
-  assert.equal(res.status, 302);
-  assert.ok(res.headers.get("location")!.startsWith("http://localhost:3000/callback?code=c&state=s"));
-});
