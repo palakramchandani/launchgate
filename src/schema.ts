@@ -91,6 +91,8 @@ export type Guide = {
   blockers: { problem: string; whatToDo: Claim }[];
   attempt: Attempt | null;
   sources: string[];
+  docsFound?: boolean; // an official sign-in page was read
+  flow?: { standard: false; terms: string[]; url: string } | null; // set when it is not ordinary OAuth 2.0
   liveChecks?: { url: string; ok: boolean; detail: string }[]; // were the relied-on pages live?
   // How many claims survived each check, to show where evidence is lost.
   stats: { pages: number; claims: number; quoted: number; onPage: number; sourced: number; community: number; unverified: number };

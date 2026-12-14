@@ -25,6 +25,8 @@ Creating an OAuth client takes minutes. Getting it allowed to serve other people
 | Forums, issue trackers and shared documents are not the provider's word | Anyone can post on them, even on the provider's domain |
 | A marketplace listing is optional | It is a gate only when an official page restricts unlisted apps or requires it for people outside your organisation |
 | "Tested" comes only from a recorded real attempt | A pass requires a real API call with the new credentials |
+| No official sign-in page, no verdict | Second-hand pages are not a basis for saying what a provider requires |
+| Flag sign-ins that are not OAuth 2.0 | Ordinary OAuth libraries will not work with them |
 | Composio matches must be exact | A close name is reported, never guessed |
 | Live checks are read-only | Plain GET to public HTTPS pages on official domains; private addresses refused; no cookies, keys or form posts |
 

@@ -43,10 +43,10 @@ export function GenerateForm({ initial }: { initial: string }) {
 
   return (
     <>
-      <form onSubmit={run} className="mt-4 flex gap-2">
+      <form onSubmit={run} className="search">
         <input value={app} onChange={(e) => setApp(e.target.value)} required minLength={2} maxLength={100} placeholder="App name or website, such as linear.app"
-          aria-label="App name or website" className="flex-1 rounded border border-neutral-300 px-3 py-2" />
-        <button disabled={running} className="rounded bg-neutral-900 px-4 py-2 text-white disabled:opacity-50">{running ? "Working…" : "Generate"}</button>
+          aria-label="App name or website" />
+        <button disabled={running} className="pri">{running ? "Working…" : "Generate"}</button>
       </form>
       <ol className="mt-4 list-decimal space-y-1 pl-5" aria-live="polite">{steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
       {running && <p className="mt-2 text-sm text-neutral-500">This usually takes one to four minutes.</p>}

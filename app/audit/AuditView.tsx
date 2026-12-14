@@ -17,8 +17,10 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
   const name = (slug: string) => guides.find((g) => g.slug === slug)?.app ?? slug;
   const checked = checks.filter((c) => c.result).length;
   return (
+    <>
+    <div className="top"><b>OAuth setup guides</b><span><a className="navbtn" href="/">Search</a></span></div>
     <main>
-      <p><a className="text-blue-700 underline" href="/">All guides</a></p>
+    <div className="card">
       <h1 className="mt-3">Audit</h1>
       <p className="mt-2 text-neutral-600">What was tried for real, what was wrong, and what nobody has checked yet.</p>
       <p className="mt-4 rounded border border-amber-400 bg-amber-50 p-3">
@@ -40,7 +42,7 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
       {tested.map((g) => {
         const a = attempts[g.slug];
         return (
-          <section key={g.slug} id={`test-${g.slug}`} className="card">
+          <section key={g.slug} id={`test-${g.slug}`} className="item">
             <h3 className="font-semibold">{g.app}, {a.date}{a.startedAt ? `, started ${a.startedAt}` : ""}</h3>
             <ul className="mt-2 list-disc pl-5">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul>
             <p className="mt-3 font-medium">Done</p>
@@ -60,7 +62,7 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
       <p className="text-sm text-neutral-600">Wrong or missing claims the agent produced, found while building. The fixes were made by the builder.</p>
       <ul className="mt-3 space-y-4">
         {corrections.map((c) => (
-          <li key={c.id} className="card">
+          <li key={c.id} className="item">
             <p className="font-semibold">{name(c.app)}: {c.topic} <span className="font-normal text-neutral-500">({c.result}{c.handChecked ? ", checked by hand" : ""})</span></p>
             <p className="mt-1"><span className="font-medium">Agent said:</span> {c.agentSaid}</p>
             <p><span className="font-medium">Source showed:</span> {c.sourceShowed} {c.source && <Link url={c.source.url} />}</p>
@@ -89,6 +91,8 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
           <li key={g.slug + c.url}>{g.app}: {c.ok ? "live" : `not confirmed (${c.detail})`} <span className="break-all"><Link url={c.url} /></span></li>
         )))}
       </ul>
+    </div>
     </main>
+    </>
   );
 }

@@ -1,56 +1,30 @@
 import apps from "../data/apps.json";
-import reviewed from "../data/reviewed.json";
 import { readAttempt } from "../src/deps.ts";
+import { hasDocs } from "../src/discover.ts";
 import { slugify } from "../src/generate.ts";
 import { allGuides } from "../src/library.ts";
 import { storeFromEnv } from "../src/store.ts";
-import { launch } from "../src/words.ts";
+import { Search } from "./ui/Search.tsx";
 
 export const dynamic = "force-dynamic";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q = "" } = await searchParams;
-  const want = q.trim().toLowerCase().slice(0, 100);
-  const guides = (await allGuides(storeFromEnv())).sort((a, b) => a.app.localeCompare(b.app));
-  const made = new Set(guides.map((g) => g.slug));
-  const cards = await Promise.all(
-    guides
-      .filter((g) => g.app.toLowerCase().includes(want))
-      .map(async (g) => ({ guide: g, tested: (await readAttempt(g.slug))?.liveCheckPassed })),
+export default async function Page() {
+  // A guide without the provider's docs is not offered as a saved one.
+  const guides = (await allGuides(storeFromEnv())).filter(hasDocs).sort((a, b) => a.app.localeCompare(b.app));
+  const saved = await Promise.all(
+    guides.map(async (g) => ({ slug: g.slug, app: g.app, logo: g.composio.toolkit ?? g.slug, tested: !!(await readAttempt(g.slug))?.liveCheckPassed })),
   );
-  const missing = apps.filter((a) => !made.has(slugify(a)) && a.toLowerCase().includes(want));
+  const made = new Set(guides.map((g) => g.slug));
   return (
-    <main>
-      <h1 >Launchgate</h1>
-      <p className="mt-2 text-neutral-600">What stands between you and a live OAuth app: gates, approval and time, with sources.</p>
-      <p className="mt-3">
-        <a className="mr-4 text-blue-700 underline" href="/generate">Generate a guide for any app</a>
-        <a className="text-blue-700 underline" href="/audit">What we tested and got wrong</a>
-      </p>
-      <form className="mt-4 flex gap-2">
-        <input name="q" defaultValue={q} placeholder="Search apps" aria-label="Search apps" className="flex-1 rounded border border-neutral-300 px-3 py-2" />
-        <button className="rounded border border-neutral-300 px-4 py-2">Search</button>
-      </form>
-      <ul className="mt-6 space-y-2">
-        {cards.map(({ guide, tested }) => (
-          <li key={guide.slug} className="card">
-            <a className="font-semibold text-blue-700 underline" href={`/guides/${guide.slug}`}>{guide.app}</a>
-            <span className="ml-2 text-sm text-neutral-500">{reviewed.includes(guide.slug as never) ? "Reviewed" : "Agent-generated"}{tested ? ", setup tested" : ""}</span>
-            <p>{launch(guide, "others", "read", !!tested).title}</p>
-            {!!launch(guide, "others", "read", !!tested).more.length && <p className="note">More gates when {launch(guide, "others", "read", !!tested).more.join(" or ")}.</p>}
-            <p className="note">For other people, reading data. Last checked {guide.checkedOn}.</p>
-          </li>
-        ))}
-      </ul>
-      {!!missing.length && (
-        <>
-          <h2 className="mt-8 text-lg font-semibold">Not generated yet ({missing.length})</h2>
-          <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
-            {missing.map((a) => <li key={a}><a className="text-blue-700 underline" href={`/generate?app=${encodeURIComponent(a)}`}>{a}</a></li>)}
-          </ul>
-        </>
-      )}
-      {!cards.length && !missing.length && <p className="mt-6">No match. <a className="text-blue-700 underline" href={`/generate?app=${encodeURIComponent(q)}`}>Generate a guide for it</a>.</p>}
-    </main>
+    <>
+      <div className="top"><b>OAuth setup guides</b><span><a className="navbtn" href="/audit">What we tested and got wrong</a></span></div>
+      <main>
+        <div className="card">
+          <h1 className="center">Which app do you want to connect?</h1>
+          <p className="mut center">Get the setup steps, and a prompt for your coding agent.</p>
+          <Search saved={saved} more={apps.filter((a) => !made.has(slugify(a)))} />
+        </div>
+      </main>
+    </>
   );
 }

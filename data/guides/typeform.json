@@ -1,0 +1,293 @@
+{
+  "slug": "typeform",
+  "app": "Typeform",
+  "docsFound": true,
+  "flow": null,
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "typeform.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "typeform",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_PlrhBEnUhzjK",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "milestones": [],
+  "timeToFirstConnection": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "checker_rejected",
+    "ask": "Ask Typeform: can a new OAuth app connect a test account right away, or is there a waiting step first?"
+  },
+  "timeToProduction": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask Typeform: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
+  },
+  "steps": [
+    {
+      "text": "Log in to your Typeform account, navigate to the Developer Apps section under your organization settings, and register a new app by providing a name, website URL, and redirect URI.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "1. Log in to your account at Typeform. 2. In the upper-left corner, click icon drop-down menu next to your organization name. 3. Under Organization section, click Developer Apps. 4. Click Register a new app."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register the app",
+      "actor": "human",
+      "doneWhen": "The app is registered and you have received a client_id and client_secret.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "Initiate the OAuth 2.0 flow by redirecting the user to the authorization URL with the required parameters, including client_id, redirect_uri, and scope.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "The first request, GET  confirms your client_id, prompts the user to grant the permissions your app requires, and returns a temporary authorization code."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Authorization request",
+      "actor": "human",
+      "doneWhen": "The user grants access and is redirected back to your redirect_uri with an authorization code.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "Exchange the temporary authorization code for an access token by making a POST request to the token endpoint with the code, client_id, client_secret, and redirect_uri.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "The second request, POST  confirms your temporary authorization code and returns your access token."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Token exchange",
+      "actor": "agent",
+      "doneWhen": "You receive an access token in the JSON response.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "Use the access token in the Authorization header of your API requests.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "Applications that use the Create and Responses APIs must pass a valid access token in the Authorization header of every request."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": [
+          "read",
+          "write"
+        ]
+      },
+      "title": "API call",
+      "actor": "agent",
+      "doneWhen": "The API request is successful.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Access tokens expire after 1 week by default.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "NOTE: The default expiration period for the access tokens is 1 week."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "To receive a refresh token, you must include the 'offline' scope during the initial authorization request.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/scopes",
+        "quote": "NOTE: Always add the offline scope to receive a refresh token."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "The client_secret is only shown once upon registration.",
+      "evidence": {
+        "url": "https://www.typeform.com/developers/get-started/applications",
+        "quote": "After you save your app, the app's client_secret will be shown only once. Make sure you copy it and store it somewhere safe."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "The client_secret was lost or compromised.",
+      "whatToDo": {
+        "text": "Regenerate the client secret in the Edit app panel.",
+        "evidence": {
+          "url": "https://www.typeform.com/developers/get-started/applications",
+          "quote": "NOTE: If you didn't copy the client_secret, lost it, or suspect that it could be compromised, you can regenerate it. In the Edit app panel, click the Regenerate client secret button to generate a new one."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://www.typeform.com/developers/get-started/scopes",
+    "https://www.typeform.com/developers/get-started/applications",
+    "https://www.typeform.com/developers/mcp/build-a-connector",
+    "https://www.typeform.com/legal/privacy-policy",
+    "https://www.typeform.com/developers/mcp/tools",
+    "https://www.typeform.com/connect-integration/rapidly-deliver-native-integrations-within-your-application",
+    "https://help.typeform.com/hc/en-us/articles/55691899513620-Use-Typeform-from-Slackbot",
+    "https://community.typeform.com/share-your-typeform-6/protect-form-from-being-embedded-except-on-my-own-domain-13077",
+    "https://help.typeform.com/hc/en-us/articles/42053773420948-Create-and-edit-forms-with-Typeform-AI",
+    "https://www.typeform.com/legal/usagepolicy",
+    "https://www.typeform.com/legal/typeform-ai",
+    "https://community.typeform.com/manage-your-typeform-account-48/how-long-for-partner-application-approval-7625",
+    "https://community.typeform.com/suggestions-feedback-34/how-do-i-get-forms-approved-283"
+  ],
+  "stats": {
+    "pages": 13,
+    "claims": 16,
+    "quoted": 9,
+    "onPage": 9,
+    "sourced": 4,
+    "community": 0,
+    "unverified": 12
+  },
+  "model": "gemini-3.1-flash-lite",
+  "liveChecks": [
+    {
+      "url": "https://www.typeform.com/developers/get-started/applications",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://www.typeform.com/developers/get-started/scopes",
+      "ok": true,
+      "detail": "page is live"
+    }
+  ]
+}

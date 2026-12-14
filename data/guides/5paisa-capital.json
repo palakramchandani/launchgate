@@ -1,0 +1,286 @@
+{
+  "slug": "5paisa-capital",
+  "app": "5paisa Capital",
+  "docsFound": true,
+  "flow": {
+    "standard": false,
+    "terms": [
+      "encryptionKey",
+      "VendorKey",
+      "Request Token"
+    ],
+    "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/access-token"
+  },
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "5paisa.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": null,
+    "authGuideUrl": null,
+    "status": "unknown",
+    "apps": []
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "milestones": [],
+  "timeToFirstConnection": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask 5paisa Capital: can a new OAuth app connect a test account right away, or is there a waiting step first?"
+  },
+  "timeToProduction": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote",
+    "ask": "Ask 5paisa Capital: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
+  },
+  "steps": [
+    {
+      "text": "The API key of the partner provided by 5paisa is called VendorKey.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+        "quote": "VendorKey\nThe API key of the partner provided by 5pasia along with other API credentials."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Obtain VendorKey from 5paisa",
+      "actor": "human",
+      "doneWhen": "Developer receives the API key (VendorKey) assigned by 5paisa.",
+      "label": "sourced"
+    },
+    {
+      "text": "ResponseURL is the callback URL where the partner wants to redirect the customer after successful login.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+        "quote": "ResponseURL\nThe callback URL where partner wants to redirect customer after successful login through OAuth."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Configure redirect (ResponseURL) for login flow",
+      "actor": "human",
+      "doneWhen": "Developer sets the callback URL in the OAuth request.",
+      "label": "sourced"
+    },
+    {
+      "text": "When a customer initiates login, they are redirected to the official 5paisa login page to authenticate using their demat account credentials.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+        "quote": "When a customer initiates login from the partner’s web or mobile app, they are redirected to the official 5paisa login page to authenticate using their demat account credentials."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Redirect user to 5paisa login page",
+      "actor": "human",
+      "doneWhen": "User is taken to the official 5paisa login page and authenticates with client code, PIN and OTP/TOTP.",
+      "label": "sourced"
+    },
+    {
+      "text": "State is the redirection param passed back on successful login; the response includes the token needed for API calls.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+        "quote": "State\nThis is the redirection params , which is passed to the response URL on successful login."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Receive authorization response with State and token",
+      "actor": "human",
+      "doneWhen": "Partner receives the redirect to ResponseURL containing State and an access token.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "POST JSON to the Access Token endpoint to exchange the login response for an access token.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/access-token",
+        "quote": "Access Token\nPOSTJSONRest API"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Call Access Token endpoint to obtain usable token",
+      "actor": "agent",
+      "doneWhen": "API returns a valid access token that can be used for subsequent API calls.",
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "Use the obtained access token to call a protected endpoint such as Holdings.",
+      "evidence": null,
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Make first API call (e.g., fetch holdings)",
+      "actor": "agent",
+      "doneWhen": "API returns data confirming successful authentication.",
+      "label": "unverified",
+      "why": "no_quote"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "The sign‑in flow uses non‑standard parameter names (VendorKey, ResponseURL, State) instead of typical OAuth client_id and redirect_uri.",
+      "evidence": {
+        "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+        "quote": "VendorKey\nThe API key of the partner provided by 5pasia along with other API credentials."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "unverified",
+      "why": "checker_rejected"
+    },
+    {
+      "text": "No documentation found about token expiry, refresh mechanism, or scope restrictions; developers should test token lifetime.",
+      "evidence": null,
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "unverified",
+      "why": "no_quote"
+    }
+  ],
+  "blockers": [],
+  "attempt": null,
+  "sources": [
+    "https://xstream.5paisa.com/dev-docs/user-authentication-system/access-token",
+    "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+    "https://npm.im/package/5paisajs",
+    "https://xstream.5paisa.com",
+    "https://www.5paisa.com/blog/5paisa-developer-apis-xstream-ai-assistant",
+    "https://www.5paisa.com/privacy-policy",
+    "https://www.5paisa.com/technology/mobile-trading-app",
+    "https://www.5paisa.com/start-sip",
+    "http://5paisa.com/most-important-terms-and-conditions",
+    "https://www.5paisa.com/best-online-trading-platform",
+    "https://www.5paisa.com/hindi/news/sebi-examines-oversight-of-unlisted-shares-market",
+    "https://www.5paisa.com/stock-market-guide/stock-share-market/how-to-buy-unlisted-shares",
+    "https://knowyourbrokerage.in/5paisa/review",
+    "https://finec.in/trading-app/5paisa-app"
+  ],
+  "stats": {
+    "pages": 14,
+    "claims": 16,
+    "quoted": 6,
+    "onPage": 6,
+    "sourced": 3,
+    "community": 0,
+    "unverified": 13
+  },
+  "model": "openai/gpt-oss-120b",
+  "liveChecks": [
+    {
+      "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+      "ok": true,
+      "detail": "page is live"
+    }
+  ]
+}

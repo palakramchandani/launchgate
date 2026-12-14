@@ -11,7 +11,7 @@ export const domainPrompt = (app: string, domains: string[]) =>
 A company may have more than one. Do not include forums, blogs or other companies.
 Answer as JSON {"domains": [string]}, with an empty list if none does.`;
 
-export const writePrompt = (app: string, pages: string) => `You write a guide for a developer who needs their own OAuth app for "${app}" and needs it approved.
+export const writePrompt = (app: string, pages: string, ownTerms?: string[]) => `${ownTerms ? `This provider's sign-in is NOT standard OAuth 2.0. It uses ${ownTerms.join(", ")}. Use those names in steps and never write "authorization code", "client ID" or "client secret".\n` : ""}You write a guide for a developer who needs their own OAuth app for "${app}" and needs it approved.
 ${fence}
 Rules:
 - Use only the pages. If they do not say something, write status "unknown" or say you could not find it. Never fill gaps from memory.
@@ -26,6 +26,7 @@ Rules:
 - Steps: actor is "human" for signing in, accepting terms, payment, identity checks, CAPTCHA, recording a video or submitting for review. doneWhen is something the developer can observe.
 - Steps cover the whole path in order: registering the app, getting the client ID and secret, sending the user to the consent screen, exchanging the code for a token, and a first API call. Write one step for each that a page supports.
 - Gotchas worth looking for: token expiry and refresh, redirect URI rules, scope rules, limits on new or unlisted apps.
+- If the sign-in is not standard OAuth 2.0, describe the real steps and parameter names from the pages. Do not rewrite them as OAuth 2.0.
 - Plain English. No marketing words.
 Reply with JSON only:
 {"supportsOAuth": "yes"|"no"|"unknown", "oauthEvidence": evidence|null,

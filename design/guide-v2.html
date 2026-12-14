@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect to GitHub</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:16px/1.55 Inter,-apple-system,"Segoe UI",sans-serif;background:#0f1020;color:#15162b;min-height:100vh}
+.top{max-width:760px;margin:0 auto;padding:22px 18px 0;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top b{font-size:19px}.top button{background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+main{max-width:760px;margin:18px auto 50px;padding:0 18px}
+.card{background:#fff;border-radius:22px;padding:32px;box-shadow:0 20px 60px #0006;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:32px;line-height:1.15;letter-spacing:-.8px;margin-bottom:8px}h2{font-size:25px;letter-spacing:-.4px;margin-bottom:8px}
+.mut{color:#62647c}.small{font-size:13px}
+.tiles{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:22px}
+@media(max-width:560px){.tiles,.facts{grid-template-columns:1fr!important}.card{padding:22px}}
+.tile{text-align:left;border:2px solid #e6e6f0;background:#fff;border-radius:16px;padding:20px;cursor:pointer;font:inherit;color:inherit;transition:.15s}
+.tile:hover,.tile:focus-visible{border-color:#5b4bff;transform:translateY(-2px)}.tile b{display:block;font-size:18px;margin-bottom:4px}
+button,.btn{font:inherit;font-weight:600;border-radius:11px;padding:11px 18px;border:0;cursor:pointer;text-decoration:none;display:inline-block}
+.pri{background:#5b4bff;color:#fff}.sec{background:#eeeefb;color:#2c2a63}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;align-items:center}
+.facts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:20px 0}
+.fact{background:#f5f5fc;border-radius:14px;padding:14px}.fact b{display:block;font-size:19px}
+.rail{display:flex;gap:6px;margin-bottom:22px}.rail button{flex:1;height:8px;padding:0;border-radius:9px;background:#e6e6f0}
+.rail button.now{background:#5b4bff}.rail button.ok{background:#17a865}
+.who{display:inline-block;font-size:13px;font-weight:700;border-radius:30px;padding:4px 12px;margin-bottom:12px;background:#fff0d6;color:#7a4b00}.who.ag{background:#e7e4ff;color:#3b2bd1}
+.copy{display:flex;gap:10px;align-items:center;background:#f5f5fc;border-radius:12px;padding:10px 12px;margin-top:10px}
+.copy small{width:96px;flex:none;color:#62647c}.copy code{flex:1;font-size:13px;overflow-wrap:anywhere}.copy button{padding:6px 12px;background:#fff}
+input{width:100%;font:inherit;padding:12px 14px;border:2px solid #e6e6f0;border-radius:11px;margin-top:6px}input:focus{outline:0;border-color:#5b4bff}
+label{display:block;margin-top:16px;font-weight:600}
+.done{margin-top:16px;font-size:15px;color:#0d6b41}
+.tip{margin-top:16px;background:#fff6e0;border-radius:12px;padding:12px 14px;font-size:14px}
+.stuck{margin-top:24px;border-top:1px solid #ececf4;padding-top:16px}
+.chip{background:#fff;border:1px solid #d9d9e8;border-radius:30px;padding:7px 13px;font-size:14px;font-weight:500}
+.ans{margin-top:10px;background:#f5f5fc;border-radius:12px;padding:12px 14px;font-size:14px}
+a.src{font-size:13px;color:#62647c}
+.foot{color:#a9abc9;font-size:13px;text-align:center;margin-top:16px}.foot a{color:inherit}
+</style>
+<div class="top"><b>Connect your app to GitHub</b><button id="agent">✨ Hand it to your coding agent</button></div>
+<main><div class="card" id="card" aria-live="polite"></div>
+<p class="foot">Last checked 14 Dec 2026. GitHub can change its rules, so confirm in <a href="https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app" target="_blank" rel="noopener">its docs</a> before you launch.</p></main>
+<script>
+const S={screen:'who',who:null,url:'http://localhost:3000',id:'',step:0,done:[],help:null};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const base=()=>S.url.trim().replace(/\/+$/,'')||'http://localhost:3000', cb=()=>base()+'/callback';
+const authUrl=()=>'https://github.com/login/oauth/authorize?client_id='+encodeURIComponent(S.id.trim()||'YOUR_CLIENT_ID')+'&redirect_uri='+encodeURIComponent(cb())+'&scope=read:user&state=RANDOM_STRING';
+const prompt=()=>`Add "Sign in with GitHub" to my app. App URL: ${base()}. Callback: ${cb()}. Read GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET from .env; never print them or any token. Check the state value, exchange the code for a token, refresh expiring tokens, and confirm with GET https://api.github.com/user. Tell me when you need me to do something on github.com.`;
+const copy=(l,v)=>`<div class="copy"><small>${l}</small><code>${esc(v)}</code><button data-copy="${esc(v)}">Copy</button></div>`;
+const DOC='https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/';
+const STEPS=[
+{t:'Register your app',ag:0,src:'creating-an-oauth-app',done:'you see a Client ID.',help:{'I can’t find the page':'Profile picture → Settings → Developer settings → OAuth apps → New OAuth App.','What is a callback URL?':'The address GitHub sends your user back to after they approve.'},
+ body:()=>`<p>Open GitHub’s form, paste these in and click <b>Register application</b>.</p>${copy('Name','My app')}${copy('Homepage',base())}${copy('Callback',cb())}<div class="row"><a class="btn pri" href="https://github.com/settings/applications/new" target="_blank" rel="noopener">Open GitHub’s form ↗</a></div>`},
+{t:'Get your two keys',ag:0,src:'authorizing-oauth-apps',done:'both values are in your .env file.',help:{'I lost the secret':'GitHub shows it once. Generate a new one and delete the old one.','Where is .env?':'A file in your project’s main folder. Keep it out of git.'},
+ body:()=>`<p>Click <b>Generate a new client secret</b>. Copy the Client ID and secret into your <code>.env</code> file.</p>${copy('.env line','GITHUB_CLIENT_ID=')}${copy('.env line','GITHUB_CLIENT_SECRET=')}<label>Paste your Client ID here to build your sign-in link<input id="cid" value="${esc(S.id)}" placeholder="Client ID only. Never paste the secret." autocomplete="off"></label>`},
+{t:'Let your agent write the sign-in code',ag:1,src:'authorizing-oauth-apps',done:'your app is running and waiting at the callback URL.',help:{'I don’t use a coding agent':'Follow “Web application flow” in GitHub’s docs, linked below.','What does it handle?':'Sending the user to GitHub, getting a token back, refreshing it and testing it.'},
+ body:()=>`<p>Paste one prompt. It already has your web address in it.</p><div class="row"><button class="pri" data-copy="${esc(prompt())}">Copy the prompt</button></div><div class="tip"><b>Tokens expire.</b> Access tokens last 8 hours, so your code must refresh them. From 5 Jan 2027, new apps can’t turn this off.</div>`},
+{t:'Sign in once to test it',ag:0,src:'authorizing-oauth-apps',done:'your app shows your GitHub username.',help:{'“Redirect URI” error':'The callback in GitHub must match the one your app sends.','I can’t authorize':'GitHub blocks flagged accounts from authorizing third-party apps.'},
+ body:()=>`<p>Start sign-in from your app and click <b>Authorize</b> on GitHub.</p>${copy('Link shape',authUrl())}<p class="small mut" style="margin-top:8px">Your code replaces RANDOM_STRING with a new value each time.</p>`}];
+function view(){
+ if(S.screen==='who')return `<h1>Who will sign in with GitHub?</h1><p class="mut">Your answer changes what you need before launch.</p><div class="tiles"><button class="tile" data-who="me"><b>Just me or my team</b><span class="mut">Building or testing something</span></button><button class="tile" data-who="public"><b>My customers</b><span class="mut">Anyone outside my organisation</span></button></div>`;
+ if(S.screen==='where')return `<h2>Where does your app run?</h2><p class="mut">We’ll fill your web addresses into every step.</p><label>App address<input id="url" value="${esc(S.url)}"></label><p class="small mut" style="margin-top:6px">Still building? Keep the default.</p><div class="row"><button class="pri" data-go="plan">Show my plan</button></div>`;
+ if(S.screen==='plan'){const pub=S.who==='public';return `<h1>${pub?'Build now. Check approval before launch.':'Easy. No review to wait for.'}</h1><p class="mut">${pub?'We couldn’t confirm whether GitHub must approve an app before customers use it.':'For your own testing, you can start straight away.'}</p><div class="facts"><div class="fact"><span class="small mut">Difficulty</span><b>${pub?'Easy to build':'Easy'}</b></div><div class="fact"><span class="small mut">Your effort</span><b>3 steps</b><span class="small mut">agent does 1. No official time</span></div><div class="fact"><span class="small mut">Approval wait</span><b>${pub?'Not confirmed':'None'}</b></div></div>${pub?'<div class="tip"><b>Ask GitHub before you promise a date.</b>'+copy('Question','Can customers use a new OAuth app without review or a Marketplace listing?')+'</div>':''}<div class="row"><button class="pri" data-go="steps">Start step 1</button></div>`}
+ if(S.screen==='end'){const n=S.done.length;return `<h1>${n===4?'🎉 You’re connected':n+' of 4 steps done'}</h1><p class="mut">${n===4?'Before real users arrive:':'Finish the rest, then check these:'}</p><ul style="margin:16px 0 0 20px"><li>Swap the localhost addresses for your real ones.</li><li>Keep the client secret on your server only.</li><li>Test that token refresh works.</li>${S.who==='public'?'<li>Get GitHub’s answer on approval.</li>':''}</ul><div class="row"><button class="sec" data-go="steps">Back to steps</button></div>`}
+ const p=STEPS[S.step];return `<div class="rail">${STEPS.map((s,i)=>`<button class="${i===S.step?'now':S.done.includes(i)?'ok':''}" data-step="${i}" aria-label="Step ${i+1}: ${s.t}"></button>`).join('')}</div><span class="who ${p.ag?'ag':''}">${p.ag?'🤖 Your agent can do this':'🙋 You do this'}</span><h2>${S.step+1}. ${p.t}</h2>${p.body()}<p class="done">✓ Done when ${p.done}</p><div class="row"><button class="pri" data-next>Done, next</button>${S.step?'<button class="sec" data-back>Back</button>':''}<a class="src" href="${DOC+p.src}" target="_blank" rel="noopener">GitHub docs ↗</a></div><div class="stuck"><b class="small">Stuck?</b><div class="row" style="margin-top:8px">${Object.keys(p.help).map(q=>`<button class="chip" data-help="${esc(q)}">${q}</button>`).join('')}</div>${S.help&&p.help[S.help]?`<div class="ans">${p.help[S.help]}</div>`:''}</div>`}
+const card=document.getElementById('card');const draw=()=>card.innerHTML=view();
+function put(b,t){navigator.clipboard?.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copied ✓';setTimeout(()=>b.textContent=o,1200)}).catch(()=>{b.textContent='Select and copy'})}
+document.addEventListener('input',e=>{if(e.target.id==='url')S.url=e.target.value;if(e.target.id==='cid')S.id=e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='agent')return put(b,prompt()); if(d.copy!==undefined)return put(b,d.copy);
+ if(d.who){S.who=d.who;S.screen='where'} else if(d.go)S.screen=d.go;
+ else if(d.step!==undefined){S.step=+d.step;S.help=null}
+ else if(d.next!==undefined){if(!S.done.includes(S.step))S.done.push(S.step);S.help=null;S.step<3?S.step++:S.screen='end'}
+ else if(d.back!==undefined){S.step--;S.help=null} else if(d.help)S.help=d.help; else return; draw()});
+draw();
+</script></html>

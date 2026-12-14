@@ -1,5 +1,5 @@
 import { NOT_PUBLISHED } from "./finalize.ts";
-import type { Access, Audience, Claim, Guide } from "./schema.ts";
+import { ACCESS, type Access, type Audience, type Claim, type Guide } from "./schema.ts";
 import { applies, verdict, type Situation, type Verdict } from "./verdict.ts";
 
 // Plain words for the codes, shared by the pages and the Markdown copy.
@@ -41,8 +41,11 @@ export type Who = "me" | "others";
 export const UNCONFIRMED_QUESTION = "Can people outside our organisation use a new OAuth app without review or a marketplace listing?";
 
 /** The first thing a developer reads. "Other people" means both customers and the public. */
-export function launch(guide: Guide, who: Who, access: Access, tested: boolean) {
-  const answers = (who === "me" ? (["team"] as const) : (["customers", "public"] as const)).map((audience) => answer(guide, { audience, access }));
+export function launch(guide: Guide, who: Who, access: Access | "any", tested: boolean) {
+  // "any" takes the most demanding case, for a page that does not ask what the app will do.
+  const answers = (who === "me" ? (["team"] as const) : (["customers", "public"] as const)).flatMap((audience) =>
+    (access === "any" ? [...ACCESS] : [access]).map((a) => answer(guide, { audience, access: a })),
+  );
   const union = (pick: (a: (typeof answers)[number]) => string[]) => [...new Set(answers.flatMap(pick))];
   const gates = union((a) => a.gates);
   const open = union((a) => a.open);
@@ -51,7 +54,7 @@ export function launch(guide: Guide, who: Who, access: Access, tested: boolean) 
   const production = answers.map((a) => a.production).find((t) => t !== NOT_PUBLISHED) ?? NOT_PUBLISHED;
   const base = { gates, open, more: union((a) => a.more), first, production, question: null as string | null };
 
-  if (answers[0].tier === "no-oauth") return { ...base, good: false, title: `${guide.app} does not offer OAuth` };
+  if (answers[0].tier === "no-oauth" && !guide.flow) return { ...base, good: false, title: `${guide.app} does not offer OAuth` };
   if (gates.includes(GATE_NAMES.sales_call)) return { ...base, good: false, title: `You need to talk to ${guide.app} first` };
   if (gates.includes(GATE_NAMES.provider_review))
     return { ...base, good: false, title: who === "me" ? `${guide.app} has to review your app, even for your own use` : `${guide.app} has to review your app before others can use it` };

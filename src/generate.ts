@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { brandName, classifyFlow, developerHosts, isAuthPage, mentionedDocDomains, namedDomains, showsSignIn } from "./discover.ts";
 import { finalize } from "./finalize.ts";
 import { PINNED } from "./pinned.ts";
 import type { Composio, Extract, Llm, Page, Search } from "./providers.ts";
@@ -72,6 +73,12 @@ async function ask<T>(deps: Deps, schema: z.ZodType<T>, build: (maxChars: number
   throw new Error(`All models failed. ${errors.join(" | ")}`);
 }
 
+export class NoDocs extends Error {
+  constructor(app: string) {
+    super(`We couldn't find the setup docs for ${app}`);
+  }
+}
+
 export async function generate(input: string, deps: Deps): Promise<Guide> {
   const emit = deps.emit ?? (() => {});
   const { name, domain: typedDomain } = parseInput(input);
@@ -87,25 +94,63 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   if (composio.closeNames.length) emit(`No Composio toolkit is called exactly "${name}". Close names: ${composio.closeNames.join(", ")}`);
 
   emit("Finding the official site");
+  const brand = brandName(name);
   const known = typedDomain ?? (composio.appUrl ? registrable(composio.appUrl) : null);
   let domains = known ? officialDomains([known]) : [];
-  const first = await deps.search(`${name} OAuth app developer documentation`, domains);
-  if (!domains.length) {
-    const seen = [...new Set(first.map((p) => registrable(p.url)).filter((d): d is string => !!d))];
-    const picked = await ask(deps, z.object({ domains: z.array(z.string()) }), () => domainPrompt(name, seen));
+
+  // A domain named after the company is taken as it is; otherwise the model chooses from what was seen.
+  const pickDomains = async (found: Page[]) => {
+    const { seen, named } = namedDomains(name, found);
+    if (named.length === 1) return officialDomains(named);
+    const choices = named.length ? named : seen;
+    if (!choices.length) return [];
+    const picked = await ask(deps, z.object({ domains: z.array(z.string()) }), () => domainPrompt(name, choices));
     // Only accept domains that actually appear in the results.
-    domains = officialDomains(picked.value.domains.filter((d) => seen.includes(d)));
+    const chosen = picked.value.domains.filter((d) => choices.includes(d));
+    return officialDomains(chosen.length ? chosen : named);
+  };
+
+  const first = await deps.search(`${brand} developer API OAuth docs`, domains);
+  if (!domains.length) domains = await pickDomains(first);
+  if (!domains.length) {
+    emit("Searching again for the official developer site");
+    const again = await deps.search(`${brand} developer portal API documentation`);
+    first.push(...again);
+    domains = await pickDomains(again);
   }
 
   emit("Reading setup, review and limit pages");
-  const only = domains.length ? domains : undefined;
+  const only = domains.length ? developerHosts(domains) : undefined;
   const results = await Promise.all([
-    deps.search(`${name} create OAuth app client ID redirect URI scopes`, only),
-    deps.search(`${name} OAuth app review verification required before other users can install or publish`, only),
-    deps.search(`${name} unverified app user limit restricted scopes security assessment fee domain verification`, only),
-    deps.search(`${name} unlisted app not in marketplace installation limits restrictions`, only),
-    deps.search(`${name} app review how long does approval take rejected`),
+    deps.search(`${brand} create OAuth app client ID redirect URI scopes`, only),
+    deps.search(`${brand} OAuth app review verification required before other users can install or publish`, only),
+    deps.search(`${brand} unverified app user limit restricted scopes security assessment fee domain verification`, only),
+    deps.search(`${brand} unlisted app not in marketplace installation limits restrictions`, only),
+    deps.search(`${brand} app review how long does approval take rejected`),
   ]);
+  // No official sign-in page yet: ask for it in other words before giving up.
+  if (![first, ...results].some((r) => r.some((p) => isAuthPage(p, domains)))) {
+    emit("No official sign-in page yet, searching again");
+    results.unshift(
+      await deps.search(`${brand} API authentication login access token documentation`, only),
+      await deps.search(`${brand} OAuth login redirect flow`, only),
+    );
+  }
+  // Still no page that shows how a token is obtained: follow the documentation address the company's own pages point to.
+  if (![first, ...results].some((r) => r.some((p) => isAuthPage(p, domains) && showsSignIn(p)))) {
+    const elsewhere = mentionedDocDomains([first, ...results].flat(), domains);
+    if (elsewhere.length) {
+      emit(`The official pages point to ${elsewhere.join(", ")}, reading it`);
+      const linked = await deps.search(`${brand} API authentication login access token documentation`, developerHosts(elsewhere));
+      // It must name the company back.
+      const theirs = elsewhere.filter((d) => linked.some((p) => registrable(p.url) === d && p.text.toLowerCase().includes(brand.toLowerCase())));
+      if (theirs.length) {
+        domains = [...domains, ...theirs];
+        results.unshift(linked);
+      }
+    }
+  }
+
   const pin = PINNED[slug];
   if (pin && deps.extract) {
     const read = await deps.extract(pin.pages).catch((e: Error) => {
@@ -115,16 +160,21 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
     results.unshift(...read.map((p) => [p]));
   }
   const pages: Page[] = [];
-  for (const p of [first, ...results].flatMap((r) => r.slice(0, 3))) {
-    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && !/deprecat/i.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, name, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
+  // Sign-in pages go in even when they rank low.
+  const batches = [first, ...results];
+  for (const p of [...batches.flatMap((r) => r.filter((x) => isAuthPage(x, domains)).slice(0, 2)), ...batches.flatMap((r) => r.slice(0, 3))]) {
+    if (p.text && host(p.url) && !pin?.skip?.test(p.url) && !/deprecat/i.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, brand, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
   }
-  if (!pages.length) throw new Error(`Found no readable pages for "${name}"`);
+  const authPages = pages.filter((p) => isAuthPage(p, domains) || pin?.pages.includes(p.url));
+  // Without the provider's own sign-in page there is nothing to base a verdict on.
+  if (!authPages.length) throw new NoDocs(name);
 
   deps.onPages?.(slug, pages);
   emit(`Writing the guide from ${pages.length} pages`);
   const official = (url: string) => isOfficial(url, domains);
+  const flow = classifyFlow(authPages);
   const { value: draft, model } = await ask(deps, Draft, (max) =>
-    writePrompt(name, renderPages(selectPassages(pages, max, official))),
+    writePrompt(name, renderPages(selectPassages(pages, max, official)), flow?.terms),
   );
 
   // Hand-written facts go in before the checks, so they are checked like any other claim.
@@ -213,6 +263,8 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   return finalize({
     slug,
     app: name,
+    docsFound: true,
+    flow,
     checkedOn: deps.today ?? new Date().toISOString().slice(0, 10),
     officialDomains: domains,
     supportsOAuth: oauthSourced ? draft.supportsOAuth : "unknown",

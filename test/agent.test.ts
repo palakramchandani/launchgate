@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { generate, parseInput, type Deps } from "../src/generate.ts";
+import { generate, NoDocs, parseInput, type Deps } from "../src/generate.ts";
 import type { Llm } from "../src/providers.ts";
 import { composio, gemini, modelList, post } from "../src/providers.ts";
 import { verdict } from "../src/verdict.ts";
@@ -16,6 +16,7 @@ import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
 import { answer, launch } from "../src/words.ts";
 import { findGuide } from "../src/library.ts";
+import { brandName, flowWarning, isAuthPage } from "../src/discover.ts";
 import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
 import type { Claimed, Store } from "../src/store.ts";
@@ -64,7 +65,7 @@ const deps = (llms: Llm[]): Deps => ({
   llms,
   today: "2026-12-14",
   search: async () => [
-    { url: official, title: "docs", text: `Example supports OAuth 2.0 for all apps.\n${review}` },
+    { url: official, title: "docs", text: `Example supports OAuth 2.0 for all apps.\n${review}\nUse the authorization code to get an access token.` },
     { url: forum, title: "forum", text: thread },
   ],
 });
@@ -244,11 +245,12 @@ test("a quote may run across numbered list items", () => {
   assert.ok(quoteOnPage({ url: official, quote: "In the sidebar, click Settings. In the sidebar, click OAuth apps." }, pages));
 });
 
+const signIn = "Sign in with OAuth 2.0: redirect to get an authorization code and access token.";
 const oneGate = async (kind: string, status: string, quote: string, text = "Claim", time = "It does not say.") => {
   const d = { ...draft, gates: [{ kind, status, claim: claim(text, official, quote) }], timeToProduction: claim(time, official, quote) };
   const g = await generate("Example", {
     ...deps([{ ...llm(true), json: async (p) => (p.startsWith("You write") ? d : llm(true).json(p)) }]),
-    search: async () => [{ url: official, title: "docs", text: quote }],
+    search: async () => [{ url: official, title: "docs", text: `${quote}\n${signIn}` }],
   });
   return { gate: g.gates.find((x) => x.kind === kind)!, g };
 };
@@ -496,7 +498,7 @@ test("a rate limit that says how long to wait is obeyed", async () => {
 test("deprecated documentation is not used", async () => {
   const seen: string[] = [];
   await generate("Example", { ...deps([llm(true)]),
-    search: async () => [{ url: "https://developers.example.com/oauth-deprecated", title: "", text: "Example Example Example" }, { url: official, title: "", text: "Example supports OAuth 2.0 for all apps." }],
+    search: async () => [{ url: "https://developers.example.com/oauth-deprecated", title: "", text: "Example Example Example" }, { url: official, title: "", text: "Example supports OAuth 2.0 for all apps. Use the authorization code for an access token." }],
     onPages: (_, pages) => seen.push(...pages.map((p) => p.url)) });
   assert.deepEqual(seen, [official]);
 });
@@ -543,4 +545,85 @@ test("the first answer says today only for your own use after a real test", asyn
 test("a review gate is never shown as ready for other people", async () => {
   const g = await generate("Example", deps([llm(true)]));
   assert.match(launch(g, "others", "read_sensitive", true).title, /has to review your app before others/);
+});
+
+const vendorLogin = "OAuth Login. Pass VendorKey and ResponseURL. A RequestToken comes back; fetch the access token with your EncryKey.";
+const paisa = (pageText: string): Deps => ({
+  ...deps([{ ...llm(true), json: async (p) => (p.startsWith("Which of these") ? { domains: [] } : llm(true).json(p)) }]),
+  search: async () => [
+    { url: "https://pypi.org/project/py5paisa", title: "", text: "5paisa 5paisa 5paisa 5paisa python" },
+    { url: "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login", title: "", text: pageText },
+  ],
+});
+
+test("a company suffix is dropped and its own domain is picked without the model", async () => {
+  assert.equal(brandName("5paisa Capital"), "5paisa");
+  assert.equal(brandName("Acme Technologies Pvt Ltd"), "Acme");
+  assert.equal(brandName("Capital"), "Capital");
+  const g = await generate("5paisa Capital", paisa(vendorLogin));
+  assert.deepEqual(g.officialDomains, ["5paisa.com"]);
+  assert.ok(g.sources.some((u) => u.includes("oauth-login")));
+});
+
+test("a sign-in that is not OAuth 2.0 is flagged", async () => {
+  const g = await generate("5paisa Capital", paisa(vendorLogin));
+  assert.ok(g.flow!.terms.includes("VendorKey"));
+  assert.match(flowWarning(g.flow!), /not look like standard OAuth 2\.0/);
+  const standard = await generate("5paisa Capital", paisa("OAuth: send client_id and redirect_uri, then exchange the authorization code for an access token."));
+  assert.equal(standard.flow, null);
+});
+
+test("with no sign-in page it searches again, then says the docs were not found", async () => {
+  const queries: string[] = [];
+  const deps5: Deps = { ...paisa("x"), search: async (q) => (queries.push(q), [{ url: "https://zzpaisa.com/about", title: "", text: "zzpaisa zzpaisa zzpaisa zzpaisa brokers" }]) };
+  await assert.rejects(generate("zzpaisa Capital", deps5), NoDocs);
+  assert.ok(queries[0].startsWith("zzpaisa developer API OAuth docs"));
+  assert.ok(queries.some((q) => q.includes("authentication login access token")));
+  const m = memoryStore();
+  const events = await serve("zzpaisa Capital", m, () => deps5);
+  assert.match((events.at(-1) as { text: string }).text, /We couldn't find the setup docs/);
+  assert.equal(m.saved.length, 0);
+});
+
+test("a help article about logging in is not a sign-in page", () => {
+  const help = { url: "https://support.example.com/articles/login-credentials", title: "", text: "Login with your password. Access your account." };
+  assert.equal(isAuthPage(help, ["example.com"]), false);
+});
+
+test("docs under another name are used only when both sides name each other", async () => {
+  const run = (linkedText: string) =>
+    generate("example.com", { ...deps([llm(true)]),
+      search: async (_, domains) =>
+        domains?.includes("other.trade")
+          ? [{ url: "https://other.trade/docs/login", title: "", text: linkedText }]
+          : [{ url: "https://support.example.com/kite", title: "", text: "Example Example Example API docs are at https://developers.other.trade/apps" }] });
+  const g = await run("Example API login: send the redirect_url, get a request_token and an access token.");
+  assert.ok(g.officialDomains.includes("other.trade"));
+  await assert.rejects(run("Another firm: redirect_url, request_token, access token."), NoDocs);
+});
+
+test("a refresh-token rule is not an app review, and a custom sign-in is not called no-OAuth", async () => {
+  const { g } = await oneGate("provider_review", "found", "Refresh tokens are only given to approved platforms.");
+  assert.equal(finalize(g).gates.find((x) => x.kind === "provider_review")!.status, "unknown");
+  assert.equal(finalize({ ...g, supportsOAuth: "no", flow: { standard: false, terms: ["request_token"], url: official } }).supportsOAuth, "unknown");
+});
+
+test("a saved guide with nothing from the provider shows no verdict", async () => {
+  const g = await generate("Example", deps([llm(false)]));
+  const html = renderToStaticMarkup(createElement(GuideView, { guide: { ...g, docsFound: undefined }, attempt: null }));
+  assert.match(html, /We couldn&#x27;t find the setup docs/);
+  assert.ok(!html.includes("Only you should"));
+});
+
+test("the page warns about a sign-in that is not OAuth 2.0", async () => {
+  const g = await generate("5paisa Capital", paisa(vendorLogin));
+  const html = renderToStaticMarkup(createElement(GuideView, { guide: g, attempt: null }));
+  assert.match(html, /Not standard OAuth 2\.0/);
+});
+
+test("a price with a free option beside it is a warning, not a gate", async () => {
+  const { g } = await oneGate("payment", "found", "Personal plan is Free. The paid plan has a fee of 500 per month.");
+  const done = finalize(g);
+  assert.equal(done.gates.find((x) => x.kind === "payment")!.status, "unknown");
+  assert.ok(done.gotchas.some((c) => c.evidence?.quote.includes("500 per month")));
 });

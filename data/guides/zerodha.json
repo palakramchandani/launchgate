@@ -1,0 +1,309 @@
+{
+  "slug": "zerodha",
+  "app": "Zerodha",
+  "docsFound": true,
+  "flow": {
+    "standard": false,
+    "terms": [
+      "request_token",
+      "checksum"
+    ],
+    "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect"
+  },
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "zerodha.com",
+    "kite.trade"
+  ],
+  "supportsOAuth": "unknown",
+  "composio": {
+    "toolkit": null,
+    "authGuideUrl": null,
+    "status": "unknown",
+    "apps": []
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "found",
+      "claim": {
+        "text": "The paid API plan costs ₹500 per month per API key.",
+        "evidence": {
+          "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+          "quote": "Kite Connect (Paid) API: You get all Personal API features plus access to live market data and historical data at no additional cost. This plan costs ₹500 per month per API key."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": {
+          "url": "https://support.zerodha.com/category/account-opening/online-account-opening/articles/what-is-in-person-verification-and-why-is-it-needed",
+          "quote": "In-Person Verification (IPV) is the process of verifying that the person opening the account and the documents submitted are of the same person."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "checker_rejected"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "milestones": [],
+  "timeToFirstConnection": {
+    "text": "The process takes just a few minutes.",
+    "evidence": {
+      "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+      "quote": "The process takes just a few minutes and gives you access to Zerodha's trading APIs."
+    },
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "sourced"
+  },
+  "timeToProduction": {
+    "text": "Not published in the pages we read.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "checker_rejected",
+    "ask": "Ask Zerodha: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?"
+  },
+  "steps": [
+    {
+      "text": "Register for a developer account.",
+      "evidence": {
+        "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+        "quote": "Visit developers.kite.trade/signup to access the signup page."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register",
+      "actor": "human",
+      "doneWhen": "Account is created",
+      "label": "sourced"
+    },
+    {
+      "text": "Create an app to obtain the api_key and api_secret.",
+      "evidence": {
+        "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+        "quote": "Once you create your app, you will receive: API Key: Your unique identifier for API access API Secret: Your private authentication key"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Get Credentials",
+      "actor": "human",
+      "doneWhen": "API key and secret are received",
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect the user to the login endpoint with the api_key.",
+      "evidence": {
+        "url": "https://kite.trade/docs/connect/v3/user",
+        "quote": "1. Navigate to the Kite Connect login page with the api_key"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Login Flow",
+      "actor": "human",
+      "doneWhen": "User is redirected back with a request_token",
+      "label": "sourced"
+    },
+    {
+      "text": "POST the request_token and checksum to the token API.",
+      "evidence": {
+        "url": "https://kite.trade/docs/connect/v3/user",
+        "quote": "3. POST the request_token and checksum (SHA-256 of api_key + request_token + api_secret) to /session/token"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Token Exchange",
+      "actor": "agent",
+      "doneWhen": "access_token is obtained",
+      "label": "sourced"
+    },
+    {
+      "text": "Use the access_token for API requests.",
+      "evidence": {
+        "url": "https://kite.trade/docs/connect/v3/user",
+        "quote": "4. Obtain the access_token and use that with all subsequent requests"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "API Call",
+      "actor": "agent",
+      "doneWhen": "First API call succeeds",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Access tokens expire daily at 6 AM.",
+      "evidence": {
+        "url": "https://kite.trade/docs/connect/v3/user",
+        "quote": "Unless this is invalidated using the API, or invalidated by a master-logout from the Kite Web trading terminal, it'll expire at 6 AM on the next day (regulatory requirement)"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Refresh tokens are only available to approved platforms.",
+      "evidence": {
+        "url": "https://kite.trade/docs/connect/v3/user",
+        "quote": "refresh_tokenstring | A token for getting long standing read permissions. This is only available to certain approved platforms"
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": [
+          "read"
+        ]
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Access to live market data and historical data requires a paid subscription.",
+      "whatToDo": {
+        "text": "Subscribe to the Kite Connect (Paid) API plan.",
+        "evidence": {
+          "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+          "quote": "Kite Connect (Paid) API: You get all Personal API features plus access to live market data and historical data at no additional cost. This plan costs ₹500 per month per API key."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+    "https://kite.trade/docs/connect/v3/user",
+    "https://kite.trade/forum/discussion/14963/long-lived-access-token-for-personal-api",
+    "https://docs.tradelyser.com/docs/broker-integration/connect-zerodha",
+    "https://stocksdeveloper.in/documentation/supported-brokers/zerodha",
+    "https://kite.trade/docs/pykiteconnect/v4",
+    "https://support.zerodha.com/category/your-zerodha-account/your-profile/general-profile-questions/articles/no-sharing-password",
+    "https://support.zerodha.com/category/trading-and-markets/general-kite/login-credentials-of-trading-platforms",
+    "https://support.zerodha.com/category/your-zerodha-account/dp-id-and-bank-details",
+    "https://support.zerodha.com/category/account-opening/resident-individual/ri-online/articles/what-is-in-person-verification-and-why-is-it-needed",
+    "https://support.zerodha.com/category/account-opening/online-account-opening/articles/what-is-in-person-verification-and-why-is-it-needed",
+    "https://support.zerodha.com/category/trading-and-markets/alerts-and-nudges/kite-error-messages/articles/temporarily-restricted-trading",
+    "https://zerodha.com/z-connect/general/customer-verification-at-zerodha",
+    "https://support.zerodha.com/category/account-opening/resident-individual/ri-online/articles/details-collected-when-opening-an-account",
+    "https://zerodha.com/marketintel/bulletin/357674/mandatory-email-mobile-verification-at-kra",
+    "https://support.zerodha.com/category/account-opening/nri-account-opening/trading/articles/segments-in-which-nris-are-allowed-to-trade",
+    "https://support.zerodha.com/category/trading-and-markets/general-kite/global-investing/articles/global-investing-guide",
+    "https://support.zerodha.com/category/trading-and-markets/alerts-and-nudges/kite-error-messages/articles/limit-orders-far-away-from-ltp-are-rejected",
+    "https://www.consumercomplaints.in/zerodha-b114862/page/9",
+    "https://ca.trustpilot.com/review/zerodha.com",
+    "https://support.zerodha.com/category/account-opening/resident-individual/ri-offline/articles/process-offline-documents"
+  ],
+  "stats": {
+    "pages": 21,
+    "claims": 16,
+    "quoted": 13,
+    "onPage": 13,
+    "sourced": 10,
+    "community": 0,
+    "unverified": 6
+  },
+  "model": "gemini-3.1-flash-lite",
+  "liveChecks": [
+    {
+      "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+      "ok": true,
+      "detail": "page is live"
+    },
+    {
+      "url": "https://kite.trade/docs/connect/v3/user",
+      "ok": true,
+      "detail": "page is live"
+    }
+  ]
+}

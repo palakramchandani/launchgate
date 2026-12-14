@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { generate, parseInput, slugify, type Deps } from "./generate.ts";
+import { hasDocs } from "./discover.ts";
+import { generate, NoDocs, parseInput, slugify, type Deps } from "./generate.ts";
 import { findGuide } from "./library.ts";
 import { checkLink, type Get } from "./liveCheck.ts";
 import type { Guide } from "./schema.ts";
@@ -44,7 +45,9 @@ export async function serveGeneration(
 
   let run: number | undefined;
   try {
-    if (await findGuide(slug, store)) return emit({ type: "done", slug });
+    const saved = await findGuide(slug, store);
+    // A saved guide without the provider's docs is worth another try.
+    if (saved && hasDocs(saved)) return emit({ type: "done", slug });
     const claimed = await store.claim(slug, ipHash, options.perIp, options.perDay);
     if (claimed.result !== "ok") return emit({ type: "error", text: REFUSED[claimed.result] });
     run = claimed.id;
@@ -57,7 +60,7 @@ export async function serveGeneration(
     const message = (e as Error).message;
     emit({
       type: "error",
-      text: message.startsWith("Found no readable pages") ? "We found no readable pages for that app. Check the spelling, or enter its website."
+      text: e instanceof NoDocs ? `${message}. Try the company's website or its developer documentation address.`
         : message.startsWith("All models failed") ? "The free models are all busy or out of quota. Try again later."
         : "Something went wrong while generating. Nothing was saved. Try again in a few minutes.",
     });

@@ -33,6 +33,12 @@ const withCustomers = (g: Guide["gates"][number]): Guide["gates"][number] => {
   return { ...g, claim: { ...g.claim, appliesTo: { ...g.claim.appliesTo, audiences: ["customers", ...audiences] } } };
 };
 
+// Who may get a refresh token is not a review of the app.
+const aboutTokens = (g: Guide["gates"][number]) => g.kind === "provider_review" && /refresh[ _-]?token/i.test(about(g.claim));
+
+// A price is a cost to know about, not a gate, when the same sentence offers a free way in.
+const freeToo = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "found" && /\bfree\b/i.test(g.claim.evidence?.quote ?? "");
+
 /** Rules that need no model, so they can also be re-applied to a saved guide. */
 export function finalize(guide: Guide): Guide {
   const milestones: Claim[] = [...(guide.milestones ?? [])];
@@ -40,7 +46,13 @@ export function finalize(guide: Guide): Guide {
     if (c.label !== "unverified" && !milestones.some((m) => m.evidence?.quote === c.evidence?.quote)) milestones.push(c);
   };
 
+  const costs: Claim[] = [];
   const gates = guide.gates.map(withCustomers).map((g) => {
+    if (freeToo(g)) {
+      costs.push(g.claim);
+      return { kind: g.kind, status: "unknown" as const, claim: blank("No page we read settles this.") };
+    }
+    if (aboutTokens(g)) return { kind: g.kind, status: "unknown" as const, claim: blank("No page we read settles this.") };
     if (g.claim.label === "unverified" || !onlyListing(about(g.claim), g.claim)) return g;
     addMilestone(g.claim);
     return { kind: g.kind, status: "unknown" as const, claim: blank(NO_GATE) };
@@ -61,12 +73,15 @@ export function finalize(guide: Guide): Guide {
 
   const shown = [
     ...gates.map((g) => g.claim), timeToFirstConnection, timeToProduction,
-    ...guide.steps, ...guide.gotchas, ...guide.blockers.map((b) => b.whatToDo), ...milestones,
+    ...guide.steps, ...costs, ...guide.gotchas, ...guide.blockers.map((b) => b.whatToDo), ...milestones,
   ];
   const count = (label: Claim["label"]) => shown.filter((c) => c.label === label).length;
   return {
     ...guide,
+    // A provider with its own sign-in has not been shown to offer "no sign-in".
+    supportsOAuth: guide.flow && guide.supportsOAuth === "no" ? "unknown" : guide.supportsOAuth,
     gates,
+    gotchas: [...costs, ...guide.gotchas],
     milestones,
     timeToFirstConnection,
     timeToProduction,

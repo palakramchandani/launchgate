@@ -214,7 +214,7 @@
     "agentSaid": "Marketplace listing milestone: you can start authorization as soon as you configure the client credentials.",
     "source": {
       "url": "https://developers.notion.com/guides/authorization/overview",
-      "quote": "You can start authorization as soon as you configure the integration\u2019s client credentials and redirect URI; Marketplace submission or review is not required."
+      "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required."
     },
     "sourceShowed": "The sentence says review is not needed.",
     "result": "Corrected",
@@ -304,6 +304,60 @@
     "sourceShowed": "The page is marked deprecated in its own address.",
     "result": "Corrected",
     "change": "Pages with deprecated in their address are no longer read.",
+    "handChecked": false
+  },
+  {
+    "id": 21,
+    "date": "2026-12-14",
+    "app": "5paisa-capital",
+    "topic": "Official docs not found",
+    "agentSaid": "No setup docs: the guide was built from a news article, a government PDF and app store pages.",
+    "source": {
+      "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/oauth-login",
+      "quote": "The OAuth mechanism enables a secure and seamless customer login flow"
+    },
+    "sourceShowed": "The docs exist. The full company name was searched for, and pages that say only 5paisa were discarded.",
+    "result": "Corrected",
+    "change": "Company suffixes are dropped, the company's own domain is preferred, and a second search runs before giving up. With no official sign-in page, no guide or verdict is shown.",
+    "handChecked": false
+  },
+  {
+    "id": 22,
+    "date": "2026-12-14",
+    "app": "zerodha",
+    "topic": "Docs on another domain missed",
+    "agentSaid": "Only support articles about passwords and accounts; no sign-in flow.",
+    "source": {
+      "url": "https://kite.trade/docs/connect/v3/user",
+      "quote": "request_token"
+    },
+    "sourceShowed": "The developer docs are on kite.trade and the flow is not standard OAuth 2.0.",
+    "result": "Corrected",
+    "change": "A domain the company's pages point to is read if it names the company back, and non-standard flows are flagged.",
+    "handChecked": false
+  },
+  {
+    "id": 23,
+    "date": "2026-12-14",
+    "app": "zerodha",
+    "topic": "Refresh-token rule read as app review",
+    "agentSaid": "Review gate: refresh tokens are restricted to approved platforms.",
+    "source": null,
+    "sourceShowed": "A rule about who gets refresh tokens, not a review of your app.",
+    "result": "Corrected",
+    "change": "A refresh-token sentence can no longer raise a review gate.",
+    "handChecked": false
+  },
+  {
+    "id": 24,
+    "date": "2026-12-14",
+    "app": "zerodha",
+    "topic": "Price shown as a gate",
+    "agentSaid": "Payment gate: the paid API plan costs ₹500 per month.",
+    "source": null,
+    "sourceShowed": "The same sentence offers a free Personal plan.",
+    "result": "Corrected",
+    "change": "A price with a free option is listed as a warning, not a gate.",
     "handChecked": false
   }
 ]
