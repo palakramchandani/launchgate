@@ -1,0 +1,224 @@
+{
+  "slug": "calendly",
+  "app": "Calendly",
+  "checkedOn": "2026-12-14",
+  "officialDomain": "calendly.com",
+  "summary": "Calendly allows developers to create OAuth applications via their Developer Portal. Apps are created in a Sandbox environment first, then a separate Production app is created when ready. There is no formal 'approval' process for the app itself; instead, users grant permissions (scopes) to your app during the authorization flow.",
+  "supportsOAuth": "yes",
+  "composio": {
+    "status": "unknown",
+    "apps": []
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": {
+          "url": "https://oauthpilot.hrudvibandla.com/guides/calendly",
+          "quote": "No reviewSame daySourcedStated in a cited source.That the user (not Calendly) does the approving is our reading; the page doesn't say who approves."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "Approximately 1-2 hours to implement auth code and PKCE.",
+    "evidence": {
+      "url": "https://oauthpilot.hrudvibandla.com/guides/calendly",
+      "quote": "3. Implement auth code + PKCE (S256) 1-2 h"
+    },
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified"
+  },
+  "timeToProduction": {
+    "text": "Production apps can be created immediately after development in the Sandbox.",
+    "evidence": {
+      "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+      "quote": "We recommend that you start with a Sandbox app for development. Create a second app for Production when you are ready to use real customer data."
+    },
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified"
+  },
+  "steps": [
+    {
+      "text": "Sign up for a Calendly developer account.",
+      "evidence": {
+        "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+        "quote": "1. Log in to Calendly, or sign up for a Calendly account."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Create Developer Account",
+      "actor": "human",
+      "doneWhen": "You have access to the Developer tools menu.",
+      "label": "sourced"
+    },
+    {
+      "text": "Create an OAuth app in the Developer tools.",
+      "evidence": {
+        "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+        "quote": "3. On the OAuth apps tab, select Create OAuth app."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Create OAuth App",
+      "actor": "human",
+      "doneWhen": "The app is created and you have your Client ID, Client Secret, and Webhook signing key.",
+      "label": "sourced"
+    },
+    {
+      "text": "Implement OAuth flow with PKCE.",
+      "evidence": {
+        "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+        "quote": "Every OAuth app must use Proof Key for Code Exchange (PKCE) with the S256 method."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Implement PKCE",
+      "actor": "human",
+      "doneWhen": "Your application can successfully exchange an authorization code for an access token.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Client secrets and webhook signing keys are only shown once.",
+      "evidence": {
+        "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+        "quote": "Copy all three values and store them securely before you leave this screen. You cannot view the client secret or the webhook signing key again."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Newly created apps have no API access until scopes are explicitly enabled.",
+      "evidence": {
+        "url": "https://docs.alterauth.com/reference/oauth-providers/calendly",
+        "quote": "Newly created Calendly apps grant no API access until scopes are explicitly enabled — a scope requested at authorization but not enabled on the app is rejected."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "community"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Missing required scopes or incorrect scope configuration.",
+      "whatToDo": {
+        "text": "Ensure all required scopes are enabled in the app settings and requested during the authorization flow.",
+        "evidence": {
+          "url": "https://developer.calendly.com/docs/authentication/scopes.md",
+          "quote": "When a request is missing required scopes, the API returns an error indicating insufficient permissions."
+        },
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
+    "https://developer.calendly.com/docs/authentication/how-to-access-calendly-data-on-behalf-of-authenticated-users",
+    "https://developer.calendly.com/docs/authentication/creating-an-oauth-app.md",
+    "https://developer.calendly.com/creating-an-oauth-app",
+    "https://developer.calendly.com/docs/authentication/scopes.md",
+    "https://community.calendly.com/how-do-i-40/integration-with-salesforce-which-is-disconnected-every-day-1313",
+    "https://calendly.com/help/approval-required-when-using-microsoft-with-calendly",
+    "https://community.calendly.com/asked-answered-79/approval-required-prompt-when-logging-into-calendly-4973",
+    "https://github.com/ComposioHQ/composio/issues/4392",
+    "https://oauthpilot.hrudvibandla.com/guides/calendly",
+    "https://docs.alterauth.com/reference/oauth-providers/calendly"
+  ],
+  "model": "gemini-3.1-flash-lite"
+}

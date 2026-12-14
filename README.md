@@ -18,4 +18,4 @@ Tells a developer what stands between them and a live OAuth app for a given prov
 - A matching quote and a second model pass reduce errors; they do not remove them.
 - "Official domain" is a best guess for apps typed by name.
 - The agent reads pages and writes guidance. It does not submit anything to providers.
-- Tested so far with stand-in services only.
+- One real run so far (Calendly). Gemini's free tier allows about 20 requests a day per Flash model, so backups are often used.

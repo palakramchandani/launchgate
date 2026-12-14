@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { generate, parseInput, type Deps } from "../src/generate.ts";
 import type { Llm } from "../src/providers.ts";
-import { post } from "../src/providers.ts";
+import { composio, gemini, modelList, post } from "../src/providers.ts";
 import { verdict } from "../src/verdict.ts";
 
 const official = "https://developers.example.com/oauth";
@@ -91,4 +91,31 @@ test("retries a rate limit, then succeeds", async () => {
 test("accepts a name or a website", () => {
   assert.deepEqual(parseInput("Google Calendar"), { name: "Google Calendar", domain: null });
   assert.deepEqual(parseInput("https://www.calendly.com/x"), { name: "calendly", domain: "calendly.com" });
+});
+
+test("GEMINI_MODEL can list backups", () => {
+  assert.deepEqual(modelList(" a, b ,"), ["a", "b"]);
+});
+
+test("Gemini 3 is asked to think briefly", async () => {
+  let sent: any;
+  const fake = (async (_: unknown, init: RequestInit) => {
+    sent = JSON.parse(init.body as string);
+    return Response.json({ candidates: [{ content: { parts: [{ text: "{}" }] } }] });
+  }) as typeof fetch;
+  await gemini("k", "gemini-3.6-flash", fake).json("p");
+  assert.equal(sent.generationConfig.thinkingConfig.thinkingLevel, "low");
+});
+
+test("a rejected Composio key is reported, not swallowed", async () => {
+  const fake = (async () => new Response("no", { status: 401 })) as typeof fetch;
+  const steps: string[] = [];
+  const g = await generate("Example", { ...deps([llm(true)]), composio: composio("bad", fake), emit: (s) => steps.push(s) });
+  assert.equal(g.composio.status, "unknown");
+  assert.ok(steps.some((s) => s.includes("Composio rejected the API key")));
+});
+
+test("an unbacked gate does not repeat the model's guess", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  assert.equal(g.gates.find((x) => x.kind === "captcha")!.claim.text, "No page we read settles this.");
 });

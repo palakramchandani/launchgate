@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { generate } from "./generate.ts";
-import { composio, gemini, groq, tavily, type Llm } from "./providers.ts";
+import { composio, gemini, groq, modelList, tavily, type Llm } from "./providers.ts";
 import { Attempt, ACCESS, AUDIENCES } from "./schema.ts";
 import { verdict } from "./verdict.ts";
 
@@ -10,7 +10,9 @@ if (!input) throw new Error('Usage: npm run guide -- "Calendly"');
 if (!env.TAVILY_API_KEY) throw new Error("Set TAVILY_API_KEY in .env");
 
 const llms: Llm[] = [];
-if (env.GEMINI_API_KEY) llms.push(gemini(env.GEMINI_API_KEY, env.GEMINI_MODEL || "gemini-3.5-flash"));
+const GEMINI_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3.1-flash-lite";
+if (env.GEMINI_API_KEY)
+  for (const model of modelList(env.GEMINI_MODEL || GEMINI_MODELS)) llms.push(gemini(env.GEMINI_API_KEY, model));
 if (env.GROQ_API_KEY) llms.push(groq(env.GROQ_API_KEY, env.GROQ_MODEL || "openai/gpt-oss-120b"));
 if (!llms.length) throw new Error("Set GEMINI_API_KEY or GROQ_API_KEY in .env");
 

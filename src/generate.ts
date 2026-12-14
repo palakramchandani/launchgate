@@ -40,7 +40,7 @@ async function ask<T>(deps: Deps, schema: z.ZodType<T>, build: (maxChars: number
         break;
       }
     }
-    deps.emit?.(`${llm.name} failed, trying the next model`);
+    deps.emit?.(`${llm.name} failed (${errors.at(-1)?.slice(llm.name.length + 2, 200)})`);
   }
   throw new Error(`All models failed. ${errors.join(" | ")}`);
 }
@@ -52,7 +52,11 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   if (!slug) throw new Error("Enter an app name or website");
 
   emit("Checking Composio");
-  const composio = (await deps.composio?.(name.toLowerCase().replace(/[^a-z0-9_]/g, "")).catch(() => null)) ?? { appUrl: null, status: "unknown" as const, apps: [] };
+  const found = await deps.composio?.(name.toLowerCase().replace(/[^a-z0-9_]/g, "")).catch((e: Error) => {
+    emit(`Composio check failed: ${e.message}`);
+    return null;
+  });
+  const composio = found ?? { appUrl: null, status: "unknown" as const, apps: [] };
 
   emit("Finding the official site");
   let domain = typedDomain ?? (composio.appUrl ? host(composio.appUrl) : null);
@@ -115,6 +119,8 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
       return { kind, status: "unknown", claim: { text: "Not checked.", evidence: null, appliesTo: { audiences: [], access: [] }, label: "unverified" } };
     }
     const claim = done(g.claim);
+    // With no quote behind it, "no payment is needed" is only the model's guess. Do not print it.
+    if (claim.label === "unverified") claim.text = "No page we read settles this.";
     // Found or ruled out both need the provider's own words.
     return { kind, status: claim.label === "sourced" ? g.status : "unknown", claim };
   });

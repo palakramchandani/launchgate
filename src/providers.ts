@@ -37,14 +37,26 @@ export const tavily = (key: string): Search => async (query, domains) => {
   return (data.results ?? []).map((r: any) => ({ url: r.url, title: r.title ?? "", text: r.raw_content || r.content || "" }));
 };
 
-export const gemini = (key: string, model: string): Llm => ({
+// GEMINI_MODEL may list several ids, tried in order, because free-tier models are often busy.
+export const modelList = (value: string) => value.split(",").map((m) => m.trim()).filter(Boolean);
+
+export const gemini = (key: string, model: string, f: typeof fetch = fetch): Llm => ({
   name: model,
   maxInputChars: 80_000,
   async json(prompt) {
     const data = await post(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       { "x-goog-api-key": key },
-      { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.1 } },
+      {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.1,
+          // Long default thinking pushes calls past the timeout.
+          ...(model.startsWith("gemini-3") ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+        },
+      },
+      f,
     );
     const text = data.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("");
     if (!text) throw new Error("Gemini returned no text");
@@ -65,13 +77,15 @@ export const groq = (key: string, model: string): Llm => ({
   },
 });
 
-export const composio = (key: string): Composio => async (slug) => {
-  const res = await fetch(`https://backend.composio.dev/api/v3.1/toolkits/${encodeURIComponent(slug)}`, {
+export const composio = (key: string, f: typeof fetch = fetch): Composio => async (slug) => {
+  const res = await f(`https://backend.composio.dev/api/v3.1/toolkits/${encodeURIComponent(slug)}`, {
     headers: { "x-api-key": key },
     signal: AbortSignal.timeout(20_000),
   });
   // A missing toolkit or a failed call must not read as "not managed".
-  if (!res.ok) return { appUrl: null, status: "unknown", apps: [] };
+  if (res.status === 404) return { appUrl: null, status: "unknown", apps: [] };
+  if (res.status === 401 || res.status === 403) throw new Error(`Composio rejected the API key (${res.status}). It needs a project API key, which starts with ak_`);
+  if (!res.ok) throw new Error(`Composio returned ${res.status}`);
   const t: any = await res.json();
   return {
     appUrl: t.meta?.app_url ?? null,
