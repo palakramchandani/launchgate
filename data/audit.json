@@ -220,5 +220,20 @@
     "result": "Corrected",
     "change": "It is now the time to first connection.",
     "handChecked": false
+  },
+  {
+    "id": 16,
+    "date": "2026-12-14",
+    "app": "gmail",
+    "topic": "Review limited to public apps",
+    "agentSaid": "OAuth verification applies to public apps only.",
+    "source": {
+      "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+      "quote": "If your app uses sensitive or restricted scopes, then it must undergo an OAuth verification review process."
+    },
+    "sourceShowed": "The sentence depends on the scopes requested, not on whether the app is public.",
+    "result": "Corrected",
+    "change": "App verification now covers customer apps as well.",
+    "handChecked": false
   }
 ]

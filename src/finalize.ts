@@ -23,6 +23,14 @@ const ask = {
     `Ask ${app}: how long from submitting a new OAuth app until people outside our organisation can use it, what is reviewed, and is a listing required?`,
 };
 
+// App or publisher verification covers anyone outside your organisation, customers included.
+const VERIFICATION = /(publisher|app|oauth)[ -]verification/i;
+const withCustomers = (g: Guide["gates"][number]): Guide["gates"][number] => {
+  const { audiences } = g.claim.appliesTo;
+  if (g.status !== "found" || !VERIFICATION.test(about(g.claim)) || !audiences.includes("public") || audiences.includes("customers")) return g;
+  return { ...g, claim: { ...g.claim, appliesTo: { ...g.claim.appliesTo, audiences: ["customers", ...audiences] } } };
+};
+
 /** Rules that need no model, so they can also be re-applied to a saved guide. */
 export function finalize(guide: Guide): Guide {
   const milestones: Claim[] = [...(guide.milestones ?? [])];
@@ -30,7 +38,7 @@ export function finalize(guide: Guide): Guide {
     if (c.label !== "unverified" && !milestones.some((m) => m.evidence?.quote === c.evidence?.quote)) milestones.push(c);
   };
 
-  const gates = guide.gates.map((g) => {
+  const gates = guide.gates.map(withCustomers).map((g) => {
     if (g.claim.label === "unverified" || !onlyListing(about(g.claim), g.claim)) return g;
     addMilestone(g.claim);
     return { kind: g.kind, status: "unknown" as const, claim: blank(NO_GATE) };

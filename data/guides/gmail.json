@@ -101,6 +101,7 @@
         },
         "appliesTo": {
           "audiences": [
+            "customers",
             "public"
           ],
           "access": [

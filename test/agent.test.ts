@@ -6,7 +6,7 @@ import { composio, gemini, modelList, post } from "../src/providers.ts";
 import { verdict } from "../src/verdict.ts";
 import { isOfficial, officialDomains, quoteOnPage } from "../src/verify.ts";
 import { selectPassages } from "../src/passages.ts";
-import { NOT_PUBLISHED, restrictsUnlisted } from "../src/finalize.ts";
+import { finalize, NOT_PUBLISHED, restrictsUnlisted } from "../src/finalize.ts";
 import { PINNED } from "../src/pinned.ts";
 
 const official = "https://developers.example.com/oauth";
@@ -308,4 +308,10 @@ test("an install cap on unlisted apps keeps the listing review a gate", () => {
 test("a tip about redirect domains is not domain verification", async () => {
   const tip = "Ensure the redirect URIs in your app are limited only to domain names in your direct control.";
   assert.equal((await oneGate("domain_verification", "found", tip)).gate.status, "unknown");
+});
+
+test("app verification covers customers as well as the public", async () => {
+  const { g } = await oneGate("provider_review", "found", "Apps with sensitive scopes must pass an OAuth verification review.");
+  g.gates.find((x) => x.kind === "provider_review")!.claim.appliesTo.audiences = ["public"];
+  assert.equal(verdict(finalize(g), { audience: "customers", access: "read" }).tier, "review-gated");
 });
