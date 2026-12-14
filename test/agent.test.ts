@@ -11,6 +11,7 @@ import { PINNED } from "../src/pinned.ts";
 import { Attempt } from "../src/schema.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AuditView } from "../app/audit/AuditView.tsx";
 import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
 import { answer } from "../src/words.ts";
@@ -374,12 +375,21 @@ test("a setup attempt keeps what the live check found", () => {
   assert.deepEqual(saved.humanSteps, ["Signed in"]);
 });
 
-test("the guide page shows attempt facts as Tested", async () => {
+test("test details are on the audit page, and the guide links to them", async () => {
   const guide = await generate("Example", deps([llm(true)]));
   const attempt = Attempt.parse({ date: "d", done: ["x"], stoppedAt: null, gate: null, nextAction: "n", liveCheckPassed: true, facts: ["Up to 10 redirect URIs."] });
-  const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt }));
-  assert.match(html, />Tested<\/span>Up to 10 redirect URIs\./);
-  assert.match(html, /A real API call with the new credentials succeeded/);
+  const page = renderToStaticMarkup(createElement(GuideView, { guide, attempt }));
+  assert.ok(!page.includes("Up to 10 redirect URIs."));
+  assert.match(page, /href="\/audit#test-example"/);
+  const audit = renderToStaticMarkup(createElement(AuditView, { guides: [guide], attempts: { example: attempt }, others: 3, corrections: [], checks: [] }));
+  assert.match(audit, /Up to 10 redirect URIs\./);
+  assert.match(audit, /No provider approval was tested/);
+});
+
+test("an app without an attempt is marked not attempted", async () => {
+  const guide = await generate("Example", deps([llm(true)]));
+  const audit = renderToStaticMarkup(createElement(AuditView, { guides: [guide], attempts: {}, others: 0, corrections: [], checks: [] }));
+  assert.match(audit, /not attempted/);
 });
 
 test("an unverified claim shows no source link", async () => {

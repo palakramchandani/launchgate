@@ -23,7 +23,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     <main className="mx-auto max-w-3xl px-5 py-10">
       <h1 className="text-3xl font-bold">Launchgate</h1>
       <p className="mt-2 text-neutral-600">What stands between you and a live OAuth app: gates, approval and time, with sources.</p>
-      <p className="mt-3"><a className="text-blue-700 underline" href="/generate">Generate a guide for any app</a></p>
+      <p className="mt-3">
+        <a className="mr-4 text-blue-700 underline" href="/generate">Generate a guide for any app</a>
+        <a className="text-blue-700 underline" href="/audit">What we tested and got wrong</a>
+      </p>
       <form className="mt-4 flex gap-2">
         <input name="q" defaultValue={q} placeholder="Search apps" aria-label="Search apps" className="flex-1 rounded border border-neutral-300 px-3 py-2" />
         <button className="rounded border border-neutral-300 px-4 py-2">Search</button>

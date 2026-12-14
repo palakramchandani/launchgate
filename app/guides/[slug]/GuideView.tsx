@@ -8,17 +8,14 @@ import { host } from "../../../src/verify.ts";
 import { answer, DATA, DEFAULT_SITUATION, GATE_NAMES, WHO } from "../../../src/words.ts";
 import { CopyButton } from "./CopyButton.tsx";
 
-const TONE: Record<Claim["label"], string> = {
-  tested: "bg-blue-100 text-blue-900",
-  sourced: "bg-green-100 text-green-900",
-  community: "bg-amber-100 text-amber-900",
-  unverified: "bg-neutral-100 text-neutral-600",
-};
-const Badge = ({ label }: { label: Claim["label"] }) => (
-  <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONE[label]}`}>
-    {label[0].toUpperCase() + label.slice(1)}
-  </span>
-);
+const TONE = { community: "bg-amber-100 text-amber-900", unverified: "bg-neutral-100 text-neutral-600" };
+// A linked claim is quoted from that page. Only what is not confirmed gets a label.
+const Badge = ({ label }: { label: Claim["label"] }) =>
+  label === "sourced" || label === "tested" ? null : (
+    <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONE[label]}`}>
+      {label === "community" ? "Not from the provider" : "Unconfirmed"}
+    </span>
+  );
 
 function Source({ claim }: { claim: Claim }) {
   // Only http(s) addresses become links.
@@ -82,33 +79,6 @@ function Answer({ guide, situation }: { guide: Guide; situation: Situation }) {
   );
 }
 
-function Tested({ attempt }: { attempt: Attempt }) {
-  return (
-    <Section title="Tested">
-      <p className="text-sm text-neutral-600">
-        One real setup attempt on {attempt.date}
-        {attempt.startedAt ? `, started ${attempt.startedAt}` : ""}.{" "}
-        {attempt.liveCheckPassed ? "A real API call with the new credentials succeeded." : "No real API call has succeeded yet."}
-      </p>
-      <ul className="mt-3 space-y-2">
-        {attempt.facts.map((f) => (
-          <li key={f}><Badge label="tested" />{f}</li>
-        ))}
-      </ul>
-      <h3 className="mt-4 font-medium">Done</h3>
-      <ul className="list-disc pl-5">{attempt.done.map((d) => <li key={d}>{d}</li>)}</ul>
-      {!!attempt.humanSteps?.length && (
-        <>
-          <h3 className="mt-4 font-medium">Where a person had to step in</h3>
-          <ul className="list-disc pl-5">{attempt.humanSteps.map((s) => <li key={s}>{s}</li>)}</ul>
-        </>
-      )}
-      {attempt.stoppedAt && <p className="mt-4"><span className="font-medium">Stopped at:</span> {attempt.stoppedAt}</p>}
-      <p className="mt-2"><span className="font-medium">Next action:</span> {attempt.nextAction}</p>
-    </Section>
-  );
-}
-
 export function GuideView({ guide, attempt, situation = DEFAULT_SITUATION }: { guide: Guide; attempt: Attempt | null; situation?: Situation }) {
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 leading-relaxed">
@@ -117,9 +87,12 @@ export function GuideView({ guide, attempt, situation = DEFAULT_SITUATION }: { g
       <p className="mt-1 mb-2 text-sm text-neutral-500">Agent-generated, checked {guide.checkedOn}</p>
       <CopyButton label="Copy as Markdown" text={toMarkdown(guide, situation)} />
       {PINNED[guide.slug] && <p className="mt-2 text-sm text-neutral-600">Some official pages and statements in this guide were chosen by hand, then checked against the page.</p>}
+      <p className="mt-2 text-sm text-neutral-600">A linked statement is quoted from that page. Everything else is marked.</p>
       <Answer guide={guide} situation={situation} />
 
-      {attempt && <Tested attempt={attempt} />}
+      {attempt?.liveCheckPassed && (
+        <p className="mt-2 text-sm">We set this up ourselves and a real API call passed. <a className="text-blue-700 underline" href={`/audit#test-${guide.slug}`}>See the test</a></p>
+      )}
 
       <Section title="Time">
         <p className="font-medium">To first connection</p>
@@ -169,16 +142,6 @@ export function GuideView({ guide, attempt, situation = DEFAULT_SITUATION }: { g
       {!!guide.milestones.length && (
         <Section title="Optional: marketplace listing">
           <ul className="space-y-2">{guide.milestones.map((c) => <li key={c.text}><Line claim={c} /></li>)}</ul>
-        </Section>
-      )}
-
-      {!!guide.liveChecks?.length && (
-        <Section title="Live page checks">
-          <ul className="space-y-1 text-sm">
-            {guide.liveChecks.map((c) => (
-              <li key={c.url}>{c.ok ? "Live" : "Not confirmed"}: {host(c.url) && <a className="text-blue-700 underline break-all" href={c.url} target="_blank" rel="noreferrer">{c.url}</a>} ({c.detail})</li>
-            ))}
-          </ul>
         </Section>
       )}
 
