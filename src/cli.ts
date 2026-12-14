@@ -1,3 +1,4 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { generate } from "./generate.ts";
 import { composio, gemini, groq, modelList, tavily, type Llm } from "./providers.ts";
@@ -10,7 +11,7 @@ if (!input) throw new Error('Usage: npm run guide -- "Calendly"');
 if (!env.TAVILY_API_KEY) throw new Error("Set TAVILY_API_KEY in .env");
 
 const llms: Llm[] = [];
-const GEMINI_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3.1-flash-lite";
+const GEMINI_MODELS = "gemini-3.6-flash,gemini-3.5-flash,gemini-3-flash-preview,gemini-3.1-flash-lite";
 if (env.GEMINI_API_KEY)
   for (const model of modelList(env.GEMINI_MODEL || GEMINI_MODELS)) llms.push(gemini(env.GEMINI_API_KEY, model));
 if (env.GROQ_API_KEY) llms.push(groq(env.GROQ_API_KEY, env.GROQ_MODEL || "openai/gpt-oss-120b"));
@@ -29,10 +30,15 @@ const guide = await generate(input, {
     }
   },
   emit: (step) => console.log("•", step),
+  onPages: (slug, pages) => {
+    mkdirSync("data/cache", { recursive: true });
+    writeFileSync(`data/cache/${slug}.json`, JSON.stringify(pages));
+  },
 });
 
 await mkdir("data/guides", { recursive: true });
 await writeFile(`data/guides/${guide.slug}.json`, JSON.stringify(guide, null, 2));
 console.log(`Saved data/guides/${guide.slug}.json`);
+console.log("Claims:", JSON.stringify(guide.stats));
 for (const audience of AUDIENCES)
   for (const access of ACCESS) console.log(audience, access, "->", verdict(guide, { audience, access }).tier);

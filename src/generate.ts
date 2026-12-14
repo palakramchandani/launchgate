@@ -1,8 +1,9 @@
 import { z } from "zod";
 import type { Composio, Llm, Page, Search } from "./providers.ts";
 import { checkPrompt, domainPrompt, renderPages, writePrompt } from "./prompts.ts";
-import { type Attempt, type Claim, Draft, type DraftClaim, GATES, type Guide, type Label } from "./schema.ts";
-import { host, onDomain, quoteOnPage } from "./verify.ts";
+import { type Attempt, type Claim, Draft, type DraftClaim, type GateKind, GATES, type Guide, type Label, type Why } from "./schema.ts";
+import { selectPassages } from "./passages.ts";
+import { bareName, host, isOfficial, officialDomains, quoteOnPage, registrable } from "./verify.ts";
 
 export type Deps = {
   search: Search;
@@ -11,7 +12,31 @@ export type Deps = {
   attempt?: (slug: string) => Promise<Attempt | null>;
   emit?: (step: string) => void;
   today?: string;
+  onPages?: (slug: string, pages: Page[]) => void; // lets the CLI keep what was read
 };
+
+const REQUIREMENT: Record<GateKind, string> = {
+  payment: "the developer to pay a fee or buy a plan",
+  sales_call: "talking to sales or joining a partner programme",
+  id_check: "a check of who the developer or company is, such as an ID document, business papers or a verified partner account (checking the app's name, logo or domain does not count)",
+  captcha: "solving a CAPTCHA",
+  provider_review: "the provider to review and approve the app",
+  domain_verification: "proof that the developer owns a domain",
+};
+// The quote for a gate has to name the thing it is a gate for.
+const NAMES: Record<GateKind, RegExp> = {
+  payment: /\b(fees?|charges?d?|paid|pay(ment)?|pric(e|ing)|cost|billing|subscri\w+)\b|\$\d/i,
+  sales_call: /\b(sales|partner\w*|contact us|request access)\b/i,
+  id_check: /identi|verif|\bpartner\b|passport|government|business (document|registration)/i,
+  captcha: /captcha|not a robot/i,
+  provider_review: /review|approv|verif|assess|certif/i,
+  domain_verification: /domain|website ownership|search console|\bDNS\b/i,
+};
+const LISTING = /\blist(ed|ing)\b|marketplace|app directory|app store|app gallery/i;
+const VERIFICATION = /(publisher|app|oauth)[ -]verification/i;
+// Ruling a gate out needs words that actually rule it out.
+const DENIES = /\b(no|not|never|without|free|optional)\b|n['’]t\b/i;
+const DURATION = /\d|\b(minutes?|hours?|days?|weeks?|months?|immediate(ly)?|instant(ly)?)\b/i;
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -21,8 +46,8 @@ export function parseInput(input: string) {
   const trimmed = input.trim().slice(0, 100);
   const looksLikeSite = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(trimmed);
   if (!looksLikeSite) return { name: trimmed, domain: null };
-  const domain = host(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
-  return { name: domain?.split(".")[0] ?? trimmed, domain };
+  const domain = registrable(trimmed);
+  return { name: (domain && bareName(domain)) || trimmed, domain };
 }
 
 async function ask<T>(deps: Deps, schema: z.ZodType<T>, build: (maxChars: number) => string) {
@@ -52,28 +77,31 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   if (!slug) throw new Error("Enter an app name or website");
 
   emit("Checking Composio");
-  const found = await deps.composio?.(name.toLowerCase().replace(/[^a-z0-9_]/g, "")).catch((e: Error) => {
+  const found = await deps.composio?.(name).catch((e: Error) => {
     emit(`Composio check failed: ${e.message}`);
     return null;
   });
-  const composio = found ?? { appUrl: null, status: "unknown" as const, apps: [] };
+  const composio = found ?? { toolkit: null, closeNames: [], authGuideUrl: null, appUrl: null, status: "unknown" as const, apps: [] };
+  if (composio.closeNames.length) emit(`No Composio toolkit is called exactly "${name}". Close names: ${composio.closeNames.join(", ")}`);
 
   emit("Finding the official site");
-  let domain = typedDomain ?? (composio.appUrl ? host(composio.appUrl) : null);
-  const first = await deps.search(`${name} OAuth app developer documentation`, domain ? [domain] : undefined);
-  if (!domain) {
-    const hosts = [...new Set(first.map((p) => host(p.url)).filter((h): h is string => !!h))];
-    const picked = await ask(deps, z.object({ domain: z.string().nullable() }), () => domainPrompt(name, hosts));
-    // Only accept a domain that actually appears in the results.
-    const d = picked.value.domain;
-    domain = d && first.some((p) => onDomain(p.url, d)) ? d : null;
+  const known = typedDomain ?? (composio.appUrl ? registrable(composio.appUrl) : null);
+  let domains = known ? officialDomains([known]) : [];
+  const first = await deps.search(`${name} OAuth app developer documentation`, domains);
+  if (!domains.length) {
+    const seen = [...new Set(first.map((p) => registrable(p.url)).filter((d): d is string => !!d))];
+    const picked = await ask(deps, z.object({ domains: z.array(z.string()) }), () => domainPrompt(name, seen));
+    // Only accept domains that actually appear in the results.
+    domains = officialDomains(picked.value.domains.filter((d) => seen.includes(d)));
   }
 
   emit("Reading setup, review and limit pages");
+  const only = domains.length ? domains : undefined;
   const results = await Promise.all([
-    deps.search(`${name} create OAuth app client ID redirect URI scopes`, domain ? [domain] : undefined),
-    deps.search(`${name} OAuth app review verification approval requirements unapproved limits`, domain ? [domain] : undefined),
-    deps.search(`${name} OAuth app approval how long rejected developer experience`),
+    deps.search(`${name} create OAuth app client ID redirect URI scopes`, only),
+    deps.search(`${name} OAuth app review verification required before other users can install or publish`, only),
+    deps.search(`${name} unverified app user limit restricted scopes security assessment fee domain verification`, only),
+    deps.search(`${name} app review how long does approval take rejected`),
   ]);
   const pages: Page[] = [];
   for (const p of [first, ...results].flatMap((r) => r.slice(0, 3))) {
@@ -81,8 +109,12 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   }
   if (!pages.length) throw new Error(`Found no readable pages for "${name}"`);
 
+  deps.onPages?.(slug, pages);
   emit(`Writing the guide from ${pages.length} pages`);
-  const { value: draft, model } = await ask(deps, Draft, (max) => writePrompt(name, renderPages(pages, max)));
+  const official = (url: string) => isOfficial(url, domains);
+  const { value: draft, model } = await ask(deps, Draft, (max) =>
+    writePrompt(name, renderPages(selectPassages(pages, max, official))),
+  );
 
   emit("Checking every quote against its page");
   const claims: DraftClaim[] = [
@@ -94,15 +126,23 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
     ...draft.blockers.map((b) => b.whatToDo),
   ];
   const onPage = claims.filter((c) => quoteOnPage(c.evidence, pages));
+  // The checker must judge the gate itself, not only the sentence written under it.
+  const says = new Map<DraftClaim, string>(
+    draft.gates
+      .filter((g) => g.status !== "unknown")
+      .map((g) => [g.claim, `The provider ${g.status === "found" ? "requires" : "does not require"} ${REQUIREMENT[g.kind]}. ${g.claim.text}`]),
+  );
 
   emit(`Asking the checker about ${onPage.length} of ${claims.length} claims`);
   const supported = new Set<DraftClaim>();
+  let checked = false;
   if (onPage.length) {
     const Result = z.object({ results: z.array(z.object({ id: z.number(), supported: z.boolean() })) });
     try {
       const { value } = await ask(deps, Result, () =>
-        checkPrompt(onPage.map((c, id) => ({ id, claim: c.text, appliesOnlyTo: c.appliesTo, quote: c.evidence!.quote }))),
+        checkPrompt(onPage.map((c, id) => ({ id, claim: says.get(c) ?? c.text, appliesOnlyTo: c.appliesTo, quote: c.evidence!.quote }))),
       );
+      checked = true;
       for (const r of value.results) if (r.supported && onPage[r.id]) supported.add(onPage[r.id]);
     } catch {
       emit("Checker unavailable, so nothing is marked as sourced");
@@ -110,8 +150,13 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   }
 
   const label = (c: DraftClaim): Label =>
-    !supported.has(c) ? "unverified" : onDomain(c.evidence!.url, domain) ? "sourced" : "community";
-  const done = <C extends DraftClaim>(c: C): C & Claim => ({ ...c, label: label(c) });
+    !supported.has(c) ? "unverified" : official(c.evidence!.url) ? "sourced" : "community";
+  const why = (c: DraftClaim): Why =>
+    !c.evidence ? "no_quote" : !onPage.includes(c) ? "quote_not_on_page" : checked ? "checker_rejected" : "checker_unavailable";
+  const done = <C extends DraftClaim>(c: C): C & Claim => {
+    const l = label(c);
+    return { ...c, label: l, ...(l === "unverified" ? { why: why(c) } : {}) };
+  };
 
   const gates: Guide["gates"] = GATES.map((kind) => {
     const g = draft.gates.find((x) => x.kind === kind);
@@ -119,30 +164,65 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
       return { kind, status: "unknown", claim: { text: "Not checked.", evidence: null, appliesTo: { audiences: [], access: [] }, label: "unverified" } };
     }
     const claim = done(g.claim);
-    // With no quote behind it, "no payment is needed" is only the model's guess. Do not print it.
-    if (claim.label === "unverified") claim.text = "No page we read settles this.";
+    const quote = claim.evidence?.quote ?? "";
+    const offTopic = (g.status === "found" && !NAMES[kind].test(quote)) || (g.status === "not_found" && !DENIES.test(quote));
+    // Some requirements only exist once people outside your team use the app.
+    if (g.status === "found" && !claim.appliesTo.audiences.length) {
+      const about = `${claim.text} ${quote} ${claim.evidence?.url ?? ""}`;
+      if (kind === "provider_review" && LISTING.test(about)) claim.appliesTo = { ...claim.appliesTo, audiences: ["public"] };
+      else if (VERIFICATION.test(about)) claim.appliesTo = { ...claim.appliesTo, audiences: ["customers", "public"] };
+    }
+    // A sentence under an open gate reads like an answer, so only keep one that claimed an answer.
+    if (g.status === "unknown" || claim.label === "unverified" || offTopic) {
+      return { kind, status: "unknown", claim: { ...claim, label: "unverified", text: "No page we read settles this." } };
+    }
     // Found or ruled out both need the provider's own words.
     return { kind, status: claim.label === "sourced" ? g.status : "unknown", claim };
   });
 
-  const oauthSourced = quoteOnPage(draft.oauthEvidence, pages) && onDomain(draft.oauthEvidence!.url, domain);
+  const oauthSourced = quoteOnPage(draft.oauthEvidence, pages) && official(draft.oauthEvidence!.url);
 
+  // A time with nothing behind it is an invented timeline.
+  const time = (c: DraftClaim) => {
+    const claim = done(c);
+    if (claim.label === "unverified" || !DURATION.test(claim.text)) {
+      claim.label = "unverified";
+      claim.text = "No page we read gives a time.";
+    }
+    return claim;
+  };
+
+  const finalFirst = time(draft.timeToFirstConnection);
+  const finalProduction = time(draft.timeToProduction);
+  const steps = draft.steps.map(done);
+  const gotchas = draft.gotchas.map(done);
+  const blockers = draft.blockers.map((b) => ({ problem: b.problem, whatToDo: done(b.whatToDo) }));
+  const shown = [...gates.map((g) => g.claim), finalFirst, finalProduction, ...steps, ...gotchas, ...blockers.map((b) => b.whatToDo)];
+  const stats = {
+    pages: pages.length,
+    claims: shown.length,
+    quoted: claims.filter((c) => c.evidence).length,
+    onPage: onPage.length,
+    sourced: shown.filter((c) => c.label === "sourced").length,
+    community: shown.filter((c) => c.label === "community").length,
+    unverified: shown.filter((c) => c.label === "unverified").length,
+  };
   return {
     slug,
     app: name,
     checkedOn: deps.today ?? new Date().toISOString().slice(0, 10),
-    officialDomain: domain,
-    summary: draft.summary,
+    officialDomains: domains,
     supportsOAuth: oauthSourced ? draft.supportsOAuth : "unknown",
-    composio: { status: composio.status, apps: composio.apps },
+    composio: { toolkit: composio.toolkit, authGuideUrl: composio.authGuideUrl, status: composio.status, apps: composio.apps },
     gates,
-    timeToFirstConnection: done(draft.timeToFirstConnection),
-    timeToProduction: done(draft.timeToProduction),
-    steps: draft.steps.map(done),
-    gotchas: draft.gotchas.map(done),
-    blockers: draft.blockers.map((b) => ({ problem: b.problem, whatToDo: done(b.whatToDo) })),
+    timeToFirstConnection: finalFirst,
+    timeToProduction: finalProduction,
+    steps,
+    gotchas,
+    blockers,
     attempt: (await deps.attempt?.(slug)) ?? null,
     sources: pages.map((p) => p.url),
+    stats,
     model,
   };
 }

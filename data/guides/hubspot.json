@@ -1,0 +1,300 @@
+{
+  "slug": "hubspot",
+  "app": "HubSpot",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "hubspot.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "hubspot",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma__gibRdTwvMKk",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "There are no fees for listing or certifying apps.",
+        "evidence": {
+          "url": "https://appnigma.ai/blogs/how-to-become-a-hubspot-app-partner",
+          "quote": "HubSpot's certification FAQ says \"we do not charge you a fee to list or certify your apps\" and adds that \"there is no revenue sharing.\""
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "community"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "found",
+      "claim": {
+        "text": "Apps submitted for Marketplace listing undergo a review process.",
+        "evidence": {
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+          "quote": "Once you submit your listing, the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "found",
+      "claim": {
+        "text": "Domain verification is required for apps.",
+        "evidence": {
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+          "quote": "To add a verified domain for your apps, add the domain within the developer overview page of your account, then set up a TXT record in your domain provider’s DNS settings"
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "timeToProduction": {
+    "text": "No page we read gives a time.",
+    "evidence": {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
+      "quote": "The HubSpot Ecosystem Quality team responds to app certification requests within 10 business days. The entire app review and feedback process should take no more than 60 days from the time feedback is shared."
+    },
+    "appliesTo": {
+      "audiences": [
+        "public"
+      ],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "quote_not_on_page"
+  },
+  "steps": [
+    {
+      "text": "Create an app in your HubSpot developer account.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+        "quote": "Create a new app. After creating the app, you’ll be able to find the app’s client ID and client secret on the Auth page of your app settings."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Create App",
+      "actor": "human",
+      "doneWhen": "App is created and client credentials are visible.",
+      "label": "sourced"
+    },
+    {
+      "text": "Implement the OAuth flow by building an authorization URL and handling the redirect.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide",
+        "quote": "1. Create the authorization URL and direct the user to HubSpot’s OAuth 2.0 server"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Implement OAuth",
+      "actor": "human",
+      "doneWhen": "App can exchange authorization code for access and refresh tokens.",
+      "label": "sourced"
+    },
+    {
+      "text": "Submit the app for Marketplace listing review.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+        "quote": "Once you submit your listing, the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Submit for Review",
+      "actor": "human",
+      "doneWhen": "Listing is approved by the HubSpot Ecosystem Quality team.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Unverified apps display a warning banner to users during installation.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+        "quote": "If your app has not yet been verified by the HubSpot Ecosystem Quality team, a warning banner will appear to alert the user that the app is unverified"
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Marketplace listing requires at least 3 active, unique installs.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+        "quote": "Installs: your app must have at least three active, unique installs."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Certification requires at least 60 active, unique installs.",
+      "evidence": {
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
+        "quote": "Your app must have at least 60 active, unique installs to qualify for and retain certification."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Cannot list on Marketplace without 3 active installs.",
+      "whatToDo": {
+        "text": "Acquire 3 active, unique installs from unaffiliated production accounts.",
+        "evidence": {
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+          "quote": "Installs: your app must have at least three active, unique installs."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "checker_rejected"
+      }
+    },
+    {
+      "problem": "Cannot certify without 60 active installs.",
+      "whatToDo": {
+        "text": "Acquire 60 active, unique installs from unaffiliated production accounts.",
+        "evidence": {
+          "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
+          "quote": "Your app must have at least 60 active, unique installs to qualify for and retain certification."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "checker_rejected"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide",
+    "https://br.developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/oauth-quickstart-guide",
+    "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth.md",
+    "https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens",
+    "https://developers.hubspot.com/docs/api-reference/legacy/authentication/oauth-tokens/v1/guide",
+    "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+    "https://community.hubspot.com/t/requesting-technical-general-app-review-without-listing-remove-warning/144038",
+    "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+    "https://developers.hubspot.com/docs/apps/legacy-apps/public-apps/overview",
+    "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/apply-for-certification/certification-requirements",
+    "https://community.hubspot.com/t/remove-the-message-you-are-connecting-an-unverified-app-without-listing-my-app/96685",
+    "https://appnigma.ai/blogs/how-to-become-a-hubspot-app-partner",
+    "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements"
+  ],
+  "stats": {
+    "pages": 13,
+    "claims": 16,
+    "quoted": 12,
+    "onPage": 11,
+    "sourced": 8,
+    "community": 1,
+    "unverified": 7
+  },
+  "model": "gemini-3.1-flash-lite"
+}

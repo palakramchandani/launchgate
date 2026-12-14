@@ -24,7 +24,6 @@ export const DraftClaim = z.object({
 });
 
 export const Draft = z.object({
-  summary: z.string(),
   supportsOAuth: z.enum(["yes", "no", "unknown"]),
   oauthEvidence: Evidence.nullable().default(null),
   gates: z.array(
@@ -65,16 +64,17 @@ export const Attempt = z.object({
 });
 export type Attempt = z.infer<typeof Attempt>;
 
-export type Claim = DraftClaim & { label: Label };
+// why says which check an unverified claim failed.
+export type Why = "no_quote" | "quote_not_on_page" | "checker_rejected" | "checker_unavailable";
+export type Claim = DraftClaim & { label: Label; why?: Why };
 
 export type Guide = {
   slug: string;
   app: string;
   checkedOn: string;
-  officialDomain: string | null;
-  summary: string;
+  officialDomains: string[];
   supportsOAuth: Draft["supportsOAuth"];
-  composio: { status: "managed" | "not_managed" | "unknown"; apps: { id: string; isDefault: boolean }[] };
+  composio: { toolkit: string | null; authGuideUrl: string | null; status: "managed" | "not_managed" | "unknown"; apps: { id: string; isDefault: boolean }[] };
   gates: { kind: GateKind; status: "found" | "not_found" | "unknown"; claim: Claim }[];
   timeToFirstConnection: Claim;
   timeToProduction: Claim;
@@ -83,5 +83,7 @@ export type Guide = {
   blockers: { problem: string; whatToDo: Claim }[];
   attempt: Attempt | null;
   sources: string[];
+  // How many claims survived each check, to show where evidence is lost.
+  stats: { pages: number; claims: number; quoted: number; onPage: number; sourced: number; community: number; unverified: number };
   model: string;
 };

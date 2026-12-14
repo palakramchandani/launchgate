@@ -1,0 +1,261 @@
+{
+  "slug": "outlook",
+  "app": "Outlook",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "microsoft.com",
+    "live.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "outlook",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_LAl8ICLgSC1C",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "not_found",
+      "claim": {
+        "text": "There are no charges for publisher verification.",
+        "evidence": {
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+          "quote": "No charges are associated with completing the prerequisites for publisher verification."
+        },
+        "appliesTo": {
+          "audiences": [
+            "customers",
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "found",
+      "claim": {
+        "text": "Publisher verification requires a verified Microsoft AI Cloud Partner Program account.",
+        "evidence": {
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+          "quote": "Verifying an app includes using a Microsoft AI Cloud Partner Program (CPP), formerly known as Microsoft Partner Network (MPN), account that's been verified"
+        },
+        "appliesTo": {
+          "audiences": [
+            "customers",
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "Generally no verification is required for Graph API, but store listing requires a review process.",
+        "evidence": {
+          "url": "https://learn.microsoft.com/en-us/answers/questions/1519673/is-there-a-review-process-for-publishing-web-apps",
+          "quote": "otherwise, generally no verification process required to use Microsoft Graph API. If you plan to publish app such as Teams app, Outlook add-in to the relevant Microsoft store, there will be verification process"
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "community"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "found",
+      "claim": {
+        "text": "Domain verification is required for publisher verification.",
+        "evidence": {
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+          "quote": "The domain of the email address that's used during CPP account verification must either match the publisher domain that's set for the app or be a DNS-verified custom domain"
+        },
+        "appliesTo": {
+          "audiences": [
+            "customers",
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "timeToProduction": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "steps": [
+    {
+      "text": "Register the application in the Azure portal.",
+      "evidence": {
+        "url": "https://techcommunity.microsoft.com/discussions/azure/office-365-oauth2-working-correctly-for-imap-not-working-for-pop3/2427135",
+        "quote": "Go to portal.azure.com/#home... App registrations / New Registration"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register App",
+      "actor": "human",
+      "doneWhen": "App is registered in Azure portal",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Configure API permissions for the app.",
+      "evidence": {
+        "url": "https://techcommunity.microsoft.com/discussions/azure/office-365-oauth2-working-correctly-for-imap-not-working-for-pop3/2427135",
+        "quote": "Set up permissions: API permissions / Add a permission / Microsoft Graph / Delegated permissions"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Configure Permissions",
+      "actor": "human",
+      "doneWhen": "Permissions are added",
+      "label": "community"
+    },
+    {
+      "text": "Complete publisher verification if building multitenant apps.",
+      "evidence": {
+        "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+        "quote": "Publisher verification primarily is for developers who build multitenant apps that use OAuth 2.0 and OpenID Connect with the Microsoft identity platform."
+      },
+      "appliesTo": {
+        "audiences": [
+          "customers",
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Publisher Verification",
+      "actor": "human",
+      "doneWhen": "Blue verified badge appears",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Unverified multitenant apps may show warnings to users.",
+      "evidence": {
+        "url": "https://learn.microsoft.com/en-us/answers/questions/453393/app-consent-screen-shows-unverified-even-after-dom",
+        "quote": "As of November 2020, end users cannot consent to new multi-tenant apps registered coming from unverified publishers. These apps may be flagged as risky and will be shown as unverified on the consent screen."
+      },
+      "appliesTo": {
+        "audiences": [
+          "customers",
+          "public"
+        ],
+        "access": []
+      },
+      "label": "community"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Submission to the Entra gallery is currently paused.",
+      "whatToDo": {
+        "text": "Be aware that gallery submission may not be possible.",
+        "evidence": {
+          "url": "https://learn.microsoft.com/en-us/answers/questions/2142972/how-to-verify-publish-outlook-app",
+          "quote": "Currently, the submission of apps to the Microsoft Entra gallery is paused due to SFI (Security Future Initiatives), which may prevent apps from being published at this time."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "community"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://docs.microsoft.com/en-us/outlook",
+    "https://learn.microsoft.com/ka-ge/outlook",
+    "https://learn.microsoft.com/en-us/outlook/rest/get-started",
+    "https://techcommunity.microsoft.com/discussions/azure/office-365-oauth2-working-correctly-for-imap-not-working-for-pop3/2427135",
+    "https://learn.microsoft.com/en-sg/answers/questions/2075686/how-to-sync-outlook-with-google-workspace-using-oa",
+    "https://learn.microsoft.com/en-us/answers/questions/2075686/how-to-sync-outlook-with-google-workspace-using-oa",
+    "https://learn.microsoft.com/en-us/answers/questions/1519673/is-there-a-review-process-for-publishing-web-apps",
+    "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
+    "https://learn.microsoft.com/en-us/answers/questions/2142972/how-to-verify-publish-outlook-app",
+    "https://learn.microsoft.com/en-us/answers/questions/1647747/user-count-limitation-for-unverified-app",
+    "https://learn.microsoft.com/en-us/answers/questions/453393/app-consent-screen-shows-unverified-even-after-dom",
+    "https://learn.microsoft.com/en-us/answers/questions/805714/app-consent-screen-shows-unverified-even-after-pub",
+    "https://www.youtube.com/watch?v=vnY3EaiGL_U",
+    "https://blog.admindroid.com/how-to-approve-emails-in-microsoft-outlook",
+    "https://seoasoorm.com/app-store-approval-time"
+  ],
+  "stats": {
+    "pages": 15,
+    "claims": 13,
+    "quoted": 9,
+    "onPage": 8,
+    "sourced": 4,
+    "community": 4,
+    "unverified": 5
+  },
+  "model": "gemini-3.1-flash-lite"
+}

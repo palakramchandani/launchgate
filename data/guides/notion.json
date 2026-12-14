@@ -1,0 +1,268 @@
+{
+  "slug": "notion",
+  "app": "Notion",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "notion.so",
+    "notion.com"
+  ],
+  "supportsOAuth": "unknown",
+  "composio": {
+    "toolkit": "notion",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_-qPF6_ip5Fbs",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "found",
+      "claim": {
+        "text": "Public connections must undergo a Notion security review before being listed on the Marketplace.",
+        "evidence": {
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "timeToProduction": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "steps": [
+    {
+      "text": "Navigate to the Developer portal and select New connection.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "quote": "Navigate to the Developer portal. On the Developer connections tab, select New connection."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Create Connection",
+      "actor": "human",
+      "doneWhen": "Connection is created in the portal",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Configure the integration by choosing OAuth, adding redirect URIs, and setting the installation scope.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "quote": "Under Authentication method, choose OAuth. Add your redirect URIs, set Installable into Any workspace, and select Create connection."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Configure Integration",
+      "actor": "human",
+      "doneWhen": "Integration is configured",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Copy the OAuth client ID and client secret from the Configuration tab.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+        "quote": "After creation, choose the connection’s capabilities on the Configuration tab. Then copy your OAuth client ID and OAuth client secret from the same tab."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Get Credentials",
+      "actor": "human",
+      "doneWhen": "Credentials are copied",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Implement the OAuth flow by navigating the user to the authorization URL, exchanging the code for an access token, and storing the token.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/authorization/overview",
+        "quote": "Navigate the user to the connection’s authorization URL. This URL is provided in the Developer portal."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Implement OAuth Flow",
+      "actor": "human",
+      "doneWhen": "Access token is stored",
+      "label": "unverified",
+      "why": "checker_rejected"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Installation scope cannot be changed after creation.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+        "quote": "Installation scope cannot be changed after creation."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "If multiple members in a workspace want to use the same OAuth integration, each user needs to complete the authorization flow individually.",
+      "evidence": {
+        "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+        "quote": "If multiple members in a workspace want to use the same OAuth integration, each user needs to complete the authorization flow individually."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Marketplace listing requires security review",
+      "whatToDo": {
+        "text": "Submit the public connection for a Notion security review.",
+        "evidence": {
+          "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+          "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developers.notion.com/workers/guides/oauth",
+    "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+    "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+    "https://developers.notion.com/workers/guides/oauth#oauth",
+    "https://developers.notion.com/guides/authorization/overview",
+    "https://developers.notion.com/docs/authorization#step-4-notion-responds-with-an-access-token-and-additional-information",
+    "https://www.notion.com/help/two-step-verification",
+    "https://notion.so/pricing",
+    "https://www.notion.com/pricing/v2-plans",
+    "https://www.notion.so/pricing?ai=true&lang=en-US",
+    "https://note.com/business_os/n/n6461df0be5f9?hl=en",
+    "https://getkapsel.com/en/blog/notion-approval-workflow",
+    "https://notionscheduler.app/blog/content-approval-workflow-notion"
+  ],
+  "stats": {
+    "pages": 13,
+    "claims": 15,
+    "quoted": 8,
+    "onPage": 5,
+    "sourced": 4,
+    "community": 0,
+    "unverified": 11
+  },
+  "model": "gemini-3.1-flash-lite"
+}

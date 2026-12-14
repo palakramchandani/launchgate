@@ -1,0 +1,231 @@
+{
+  "slug": "github",
+  "app": "GitHub",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "github.com",
+    "github.blog"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "github",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_-ZW-azT13zAd",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "unknown",
+      "claim": {
+        "text": "GitHub Marketplace app reviews typically take 2 to 4 weeks, though they can take longer.",
+        "evidence": {
+          "url": "https://github.com/orgs/community/discussions/210534",
+          "quote": "Two months is definitely longer than usual—Marketplace reviews typically take around 2 to 4 weeks."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "community"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "found",
+      "claim": {
+        "text": "Domain verification is required for publisher verification if you want to publish apps in the GitHub Marketplace.",
+        "evidence": {
+          "url": "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+          "quote": "Publisher verification ensures that GitHub has a way to contact you, that you've enabled two-factor authentication for your organization, and that your organization's domain has been verified."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": {
+      "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+      "quote": "11. Click Register application."
+    },
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "checker_rejected"
+  },
+  "timeToProduction": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "steps": [
+    {
+      "text": "Navigate to Developer settings in your GitHub profile.",
+      "evidence": {
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+        "quote": "02. In the left sidebar, click Developer settings."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Access Developer Settings",
+      "actor": "human",
+      "doneWhen": "You are on the OAuth apps page.",
+      "label": "sourced"
+    },
+    {
+      "text": "Register the new OAuth application.",
+      "evidence": {
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+        "quote": "04. Click New OAuth App."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register App",
+      "actor": "human",
+      "doneWhen": "The app is registered.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "GitHub Apps are generally preferred over OAuth apps.",
+      "evidence": {
+        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps",
+        "quote": "In general, GitHub Apps are preferred to OAuth apps because they use fine-grained permissions, give more control over which repositories the app can access, and use short-lived tokens."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Marketplace review delays",
+      "whatToDo": {
+        "text": "If your Marketplace review is pending for more than 3 weeks, contact GitHub support.",
+        "evidence": {
+          "url": "https://github.com/orgs/community/discussions/169005",
+          "quote": "If it's been more than 3 weeks with no communication, you should contact GitHub directly"
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "community"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps",
+    "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
+    "https://developer.github.com/apps/building-oauth-apps/creating-an-oauth-app",
+    "https://github.com/intrafind/ihub-apps/blob/main/docs/oauth-authorization-code.md",
+    "https://docs.github.com/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "https://docs.github.com/en/enterprise-server@3.20/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+    "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+    "https://docs.github.com/enterprise-cloud@latest/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+    "https://docs.github.com/en/apps/using-github-apps/authorizing-github-apps",
+    "https://github.com/simonw/google-drive-to-sqlite/issues/10",
+    "https://github.com/rest-mail/rest-mail-mobile/issues/58",
+    "https://github.com/AnswerDotAI/gclientid",
+    "https://github.com/orgs/community/discussions/169005",
+    "https://github.com/orgs/community/discussions/210534",
+    "https://12-testers-for-14-days.github.io/blog/google-play-closed-testing-review-time"
+  ],
+  "stats": {
+    "pages": 15,
+    "claims": 12,
+    "quoted": 7,
+    "onPage": 7,
+    "sourced": 4,
+    "community": 2,
+    "unverified": 6
+  },
+  "model": "gemini-3.1-flash-lite"
+}

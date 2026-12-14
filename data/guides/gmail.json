@@ -1,0 +1,322 @@
+{
+  "slug": "gmail",
+  "app": "Gmail",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "google.com"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "gmail",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_PMdmLgAYuw_v",
+        "isDefault": true
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": [
+            "read_sensitive",
+            "write"
+          ]
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": {
+          "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification?hl=en",
+          "quote": "Submitting your app for verification involves confirming policy compliance, keeping contact information current, using the Cloud Console Verification Center, declaring all scopes, and providing detailed justification and a video demonstration for sensitive scopes."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": [
+            "read_sensitive",
+            "write"
+          ]
+        },
+        "label": "unverified",
+        "why": "checker_rejected"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "found",
+      "claim": {
+        "text": "Apps using sensitive or restricted scopes must undergo an OAuth verification review process.",
+        "evidence": {
+          "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+          "quote": "If your app uses sensitive or restricted scopes, then it must undergo an OAuth verification review process."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": [
+            "read_sensitive",
+            "write"
+          ]
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "found",
+      "claim": {
+        "text": "You must verify your website ownership through Search Console.",
+        "evidence": {
+          "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+          "quote": "Verify your website ownership through Search Console by using an account that is a Project Owner or a Project Editor on your OAuth project."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": [
+            "read_sensitive",
+            "write"
+          ]
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": {
+      "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+      "quote": "You can continue to build and test your app while waiting to complete verification."
+    },
+    "appliesTo": {
+      "audiences": [
+        "team"
+      ],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "checker_rejected"
+  },
+  "timeToProduction": {
+    "text": "The sensitive scope verification process can take up to 10 days to complete.",
+    "evidence": {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification?hl=en",
+      "quote": "The sensitive scope verification process can take up to 10 days to complete."
+    },
+    "appliesTo": {
+      "audiences": [
+        "public"
+      ],
+      "access": [
+        "read_sensitive",
+        "write"
+      ]
+    },
+    "label": "sourced"
+  },
+  "steps": [
+    {
+      "text": "Configure the OAuth consent screen in the Google Cloud Console.",
+      "evidence": {
+        "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+        "quote": "01. In the Google API Console, go to Menu > Google Auth platform > Branding."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Configure Consent Screen",
+      "actor": "human",
+      "doneWhen": "Consent screen is configured and saved.",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Create OAuth 2.0 credentials (Client ID and Secret).",
+      "evidence": {
+        "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+        "quote": "To create your OAuth 2.0 credential, see OAuth client ID credentials."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Create Credentials",
+      "actor": "human",
+      "doneWhen": "Client ID and Secret are generated.",
+      "label": "sourced"
+    },
+    {
+      "text": "Verify domain ownership in Search Console.",
+      "evidence": {
+        "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+        "quote": "Verify your website ownership through Search Console by using an account that is a Project Owner or a Project Editor on your OAuth project."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Verify Domain",
+      "actor": "human",
+      "doneWhen": "Domain ownership is verified in Search Console.",
+      "label": "sourced"
+    },
+    {
+      "text": "Submit the app for OAuth verification, including a demo video if required.",
+      "evidence": {
+        "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+        "quote": "For OAuth verification, you must submit a demo video demonstrating the journey or flow that explains the use of the requested scopes or data to users."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": [
+          "read_sensitive",
+          "write"
+        ]
+      },
+      "title": "Submit for Verification",
+      "actor": "human",
+      "doneWhen": "Verification request is submitted and approved.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Unverified apps are limited to 100 new users.",
+      "evidence": {
+        "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+        "quote": "If your app remains unverified, the unverified app screen will be displayed before the consent screen, and your app will be limited to 100 new users until it is verified."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": [
+          "read_sensitive",
+          "write"
+        ]
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Changing scopes after verification requires re-verification.",
+      "evidence": {
+        "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+        "quote": "Note:If you add any new redirect URLs or JavaScript origins, or if you change your product name after verification, you have to go through verification again."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": [
+          "read_sensitive",
+          "write"
+        ]
+      },
+      "label": "unverified",
+      "why": "checker_rejected"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "Unverified apps may be blocked or show warnings to users.",
+      "whatToDo": {
+        "text": "Submit the app for OAuth verification to remove the unverified app screen and user caps.",
+        "evidence": {
+          "url": "https://support.google.com/cloud/answer/7454865?hl=en",
+          "quote": "When your app is successfully verified, the unverified app screen is removed from your client."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": [
+            "read_sensitive",
+            "write"
+          ]
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://developers.google.com/gmail/api/auth/scopes?hl=en",
+    "https://docs.cloud.google.com/contact-center/ccai-platform/docs/oauth-email-google?hl=es-419",
+    "https://docs.cloud.google.com/gemini/enterprise/docs/connectors/gmail/config?hl=zh-cn",
+    "https://developers.google.com/identity/protocols/oauth2/native-app",
+    "https://developers.google.com/identity/openid-connect/openid-connect",
+    "https://developers.google.com/identity/protocols/oauth2/javascript-implicit-flow",
+    "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
+    "https://support.google.com/cloud/answer/7454865?hl=en",
+    "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification?hl=en",
+    "https://groups.google.com/g/google-apps-script-community/c/ZS2_NCEzdQ8",
+    "https://groups.google.com/g/google-apps-script-community/c/p_iFmS06P2k",
+    "https://developers.google.com/health/app-verification",
+    "https://support.google.com/admob/thread/475942800/app-review-and-account-approval-processes-take-weeks-and-are-rejected-even-though-i-m-compliant",
+    "https://developers.google.com/workspace/marketplace/about-app-review",
+    "https://median.co/blog/google-play-review-times-what-to-expect-and-how-to-streamline-approval"
+  ],
+  "stats": {
+    "pages": 15,
+    "claims": 15,
+    "quoted": 12,
+    "onPage": 11,
+    "sourced": 8,
+    "community": 0,
+    "unverified": 7
+  },
+  "model": "gemini-3.1-flash-lite"
+}

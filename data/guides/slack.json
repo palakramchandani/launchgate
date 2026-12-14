@@ -1,0 +1,339 @@
+{
+  "slug": "slack",
+  "app": "Slack",
+  "checkedOn": "2026-12-14",
+  "officialDomains": [
+    "slack.com",
+    "slack.dev"
+  ],
+  "supportsOAuth": "yes",
+  "composio": {
+    "toolkit": "slack",
+    "authGuideUrl": null,
+    "status": "managed",
+    "apps": [
+      {
+        "id": "ma_aF51zqFNTs79",
+        "isDefault": true
+      },
+      {
+        "id": "ma_dyXxx6Il7ZK_",
+        "isDefault": false
+      }
+    ]
+  },
+  "gates": [
+    {
+      "kind": "payment",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "sales_call",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "id_check",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "captcha",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    },
+    {
+      "kind": "provider_review",
+      "status": "found",
+      "claim": {
+        "text": "Every app goes through a review process for quality, security, and user experience before it’s listed.",
+        "evidence": {
+          "url": "https://slack.dev/introducing-the-slack-marketplace",
+          "quote": "Every app goes through a review process for quality, security, and user experience before it’s listed."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "kind": "domain_verification",
+      "status": "unknown",
+      "claim": {
+        "text": "No page we read settles this.",
+        "evidence": null,
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "unverified",
+        "why": "no_quote"
+      }
+    }
+  ],
+  "timeToFirstConnection": {
+    "text": "No page we read gives a time.",
+    "evidence": null,
+    "appliesTo": {
+      "audiences": [],
+      "access": []
+    },
+    "label": "unverified",
+    "why": "no_quote"
+  },
+  "timeToProduction": {
+    "text": "Preliminary review takes up to 10 business days, and functional review takes up to 10 weeks for new submissions.",
+    "evidence": {
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+      "quote": "Currently, the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+    },
+    "appliesTo": {
+      "audiences": [
+        "public"
+      ],
+      "access": []
+    },
+    "label": "sourced"
+  },
+  "steps": [
+    {
+      "text": "Implement OAuth flow and app features.",
+      "evidence": null,
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Build",
+      "actor": "human",
+      "doneWhen": "App is fully functional and tested.",
+      "label": "unverified",
+      "why": "no_quote"
+    },
+    {
+      "text": "Test on 10+ active workspaces.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Test",
+      "actor": "human",
+      "doneWhen": "App has been installed on 10 or more active workspaces.",
+      "label": "sourced"
+    },
+    {
+      "text": "Submit for review via app settings.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "Your app submission (and subsequent updates to your app) happens from the Submit to the Slack Marketplace section of your app's configuration page."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Submit",
+      "actor": "human",
+      "doneWhen": "Submission is sent.",
+      "label": "sourced"
+    },
+    {
+      "text": "Wait for preliminary and functional review.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "There are two main parts of the review: 1. Preliminary: confirming the app is ready for review 2. Functional: installation and testing of the app"
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Review",
+      "actor": "human",
+      "doneWhen": "App is approved.",
+      "label": "unverified",
+      "why": "quote_not_on_page"
+    },
+    {
+      "text": "Publish the app.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "Once approved, you can publish your app at the time of your choosing, so submitting with plenty of time before your proposed launch date will give you a buffer to publish on time."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "title": "Publish",
+      "actor": "human",
+      "doneWhen": "App is live in the Marketplace.",
+      "label": "sourced"
+    }
+  ],
+  "gotchas": [
+    {
+      "text": "Resubmitting during the preliminary review resets your place in the queue.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "During this part of the review, your place in the queue is reset each time you resubmit."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "A short video demo is required for new submissions.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes."
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
+      "text": "Apps that do not meet the 10 active workspace requirement will be blocked from submitting.",
+      "evidence": {
+        "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "quote": "Please note: apps that do not meet this requirement will be blocked from submitting to the Marketplace"
+      },
+      "appliesTo": {
+        "audiences": [
+          "public"
+        ],
+        "access": []
+      },
+      "label": "sourced"
+    }
+  ],
+  "blockers": [
+    {
+      "problem": "App not installed on 10+ active workspaces.",
+      "whatToDo": {
+        "text": "Ensure the app has been installed on 10 or more active workspaces and the service has been tested on those workspaces.",
+        "evidence": {
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    },
+    {
+      "problem": "Bugs or poor user experience.",
+      "whatToDo": {
+        "text": "Develop further and ensure app is bug-free before resubmitting.",
+        "evidence": {
+          "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+          "quote": "If your app is submitted with bugs, poor user experience, or we repeatedly run into issues of low quality when reviewing, we will return it and ask you to spend more time on it before resubmitting."
+        },
+        "appliesTo": {
+          "audiences": [
+            "public"
+          ],
+          "access": []
+        },
+        "label": "sourced"
+      }
+    }
+  ],
+  "attempt": null,
+  "sources": [
+    "https://slack.dev/tools/bolt-js/concepts/authenticating-oauth",
+    "https://docs.slack.dev/tools/python-slack-sdk/legacy/auth",
+    "https://slack.dev/tools/java-slack-sdk/guides/app-distribution",
+    "https://api.slack.com/authentication/oauth-v2#redirect-users",
+    "https://docs.slack.dev/authentication/installing-with-oauth.md",
+    "https://slack.dev/introducing-the-slack-marketplace",
+    "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+    "https://docs.slack.dev/authentication/installing-with-oauth",
+    "https://slack.dev/least-privilege-a-slack-approach-to-scopes",
+    "https://slack.dev/scoping-your-app-for-the-slack-marketplace",
+    "https://www.clawbase.to/blog/slack-app-approval-process",
+    "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide#review-timeline",
+    "https://approveit.today/blog/how-long-does-it-take-to-set-up-an-approval-workflow-in-slack"
+  ],
+  "stats": {
+    "pages": 13,
+    "claims": 18,
+    "quoted": 11,
+    "onPage": 10,
+    "sourced": 10,
+    "community": 0,
+    "unverified": 8
+  },
+  "model": "gemini-3.1-flash-lite"
+}
