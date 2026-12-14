@@ -359,5 +359,35 @@
     "result": "Corrected",
     "change": "A price with a free option is listed as a warning, not a gate.",
     "handChecked": false
+  },
+  {
+    "id": 25,
+    "date": "2026-12-14",
+    "app": "5paisa-capital",
+    "topic": "Endpoints and expiry missing",
+    "agentSaid": "Steps with no login address, token address, request fields or expiry times, some marked unconfirmed.",
+    "source": {
+      "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/access-token",
+      "quote": "https://Openapi.5paisa.com/VendorsAPI/Service1.svc/GetAccessToken"
+    },
+    "sourceShowed": "The addresses, parameter tables, code sample and both expiry times are on the two pages. The text extractor had dropped addresses and code.",
+    "result": "Corrected",
+    "change": "Sign-in pages are read directly and these facts are extracted by code, each with its quote.",
+    "handChecked": false
+  },
+  {
+    "id": 26,
+    "date": "2026-12-14",
+    "app": "5paisa-capital",
+    "topic": "TOTP mention read as two-factor proof",
+    "agentSaid": "The user signs in with two-factor authentication, quoting a line about how a token is received.",
+    "source": {
+      "url": "https://xstream.5paisa.com/dev-docs/user-authentication-system/access-token",
+      "quote": "This is the token received after logging in through TOTP or OAUTH."
+    },
+    "sourceShowed": "The line does not say sign-in needs a second factor. The login page does say so, in other words.",
+    "result": "Corrected",
+    "change": "Only a statement about two-factor sign-in counts now.",
+    "handChecked": false
   }
 ]
