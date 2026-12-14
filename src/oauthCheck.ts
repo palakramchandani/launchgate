@@ -5,6 +5,7 @@ export type OAuthApp = {
   authorizeParams: Record<string, string>; // scope and anything else the provider wants
   tokenUrl: string;
   credentials: "body" | "basic"; // where the client secret goes
+  form?: boolean; // the token request is form-encoded, not JSON
   testUrl: string;
   testHeaders?: Record<string, string>;
   passes: (data: any) => boolean;
@@ -30,6 +31,17 @@ export const APPS: Record<string, OAuthApp> = {
     testHeaders: { "Notion-Version": "2022-06-28" },
     passes: (d) => d.object === "user",
   },
+  // Message headers only: the narrowest scope that is still "restricted", so the test shows that path.
+  gmail: {
+    name: "Gmail",
+    authorizeUrl: "https://accounts.google.com/o/oauth2/v2/auth",
+    authorizeParams: { response_type: "code", scope: "https://www.googleapis.com/auth/gmail.metadata", access_type: "offline", prompt: "consent" },
+    tokenUrl: "https://oauth2.googleapis.com/token",
+    credentials: "body",
+    form: true,
+    testUrl: "https://gmail.googleapis.com/gmail/v1/users/me/profile",
+    passes: (d) => typeof d.historyId === "string",
+  },
 };
 
 type YesNo = "yes" | "no";
@@ -54,14 +66,15 @@ export function codeFrom(callback: URL, state: string): { code: string } | { pro
 
 async function tokenRequest(app: OAuthApp, creds: Credentials, grant: Record<string, string>, f: typeof fetch) {
   const basic = app.credentials === "basic";
+  const fields: Record<string, string> = basic ? grant : { client_id: creds.clientId, client_secret: creds.clientSecret, ...grant };
   const res = await f(app.tokenUrl, {
     method: "POST",
     headers: {
       Accept: "application/json",
-      "Content-Type": "application/json",
+      "Content-Type": app.form ? "application/x-www-form-urlencoded" : "application/json",
       ...(basic ? { Authorization: `Basic ${Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString("base64")}` } : {}),
     },
-    body: JSON.stringify(basic ? grant : { client_id: creds.clientId, client_secret: creds.clientSecret, ...grant }),
+    body: app.form ? new URLSearchParams(fields).toString() : JSON.stringify(fields),
     signal: AbortSignal.timeout(30_000),
   });
   const data: any = await res.json().catch(() => ({}));

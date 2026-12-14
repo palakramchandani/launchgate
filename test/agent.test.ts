@@ -510,3 +510,11 @@ test("a provider that wants Basic auth keeps the secret out of the body", async 
   assert.match(sent.headers.Authorization, /^Basic /);
   assert.ok(!sent.body.includes("SECRET"));
 });
+
+test("a provider that wants a form-encoded token request gets one", async () => {
+  let sent: any;
+  const fake = (async (url: string, init: any) =>
+    url.includes("oauth2.googleapis") ? ((sent = init), Response.json({ access_token: "t" })) : Response.json({ historyId: "1" })) as typeof fetch;
+  assert.ok((await check(APPS.gmail, { clientId: "id", clientSecret: "s" }, "c", "u", fake)).apiCallPassed);
+  assert.equal(new URLSearchParams(sent.body).get("grant_type"), "authorization_code");
+});
