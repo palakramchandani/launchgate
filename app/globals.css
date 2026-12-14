@@ -39,6 +39,8 @@ label { display: block; margin-top: 16px; font-weight: 600; }
 .chip:hover { border-color: #5b4bff; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; margin-bottom: 14px; }
 .tick { color: #17a865; font-weight: 700; }
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-top: 16px; }
+.facts dt { font-weight: 600; }
 .can { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
 .can > div { border-radius: 14px; padding: 14px; font-size: 14px; }
 .ok-a { background: #eeebff; } .ok-h { background: #fff3dc; }

@@ -1,13 +1,12 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { isCode } from "../../../src/plan.ts";
 import type { View } from "../../../src/view.ts";
 import type { Who } from "../../../src/words.ts";
 import { Logo } from "../../ui/Logo.tsx";
 import { CopyButton } from "./CopyButton.tsx";
 
-type Step = View["steps"][number];
-const isCode = (s: Step) => s.actor === "agent" || /implement|exchange|api call|test/i.test(s.title);
-const isReview = (s: Step) => /review|verif|marketplace|submit|publish/i.test(s.title);
+type Step = View["me"]["steps"][number];
 const DEFAULT_URL = "http://localhost:3000";
 
 const Mark = ({ label }: { label: string }) =>
@@ -56,8 +55,7 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
 
   const v = view[who];
   const base = url.trim().replace(/\/+$/, "") || DEFAULT_URL;
-  // Review steps are for other people, unless a gate applies to your own use too.
-  const steps = view.steps.filter((s) => who === "others" || view.me.gates.length > 0 || !isReview(s));
+  const { steps, plan } = v;
   const prompt = agentPrompt(view, steps, base);
 
   const go = (next: typeof screen) => {
@@ -112,7 +110,7 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
           <div className="rail">
             {steps.map((x, n) => <button key={n} className={n === i ? "now" : done.includes(n) ? "ok" : ""} onClick={() => setI(n)} aria-label={`Step ${n + 1}: ${x.title}`} />)}
           </div>
-          <span className={code ? "who ag" : "who"}>{code ? "🤖 Your agent can do this" : "🙋 You do this"}</span>
+          <span className={code ? "who ag" : "who"}>{code ? "🤖 Your agent can do this" : "🙋 You do this"}</span> <span className="who plain">Estimate: {s.range}</span>
           <h2>{i + 1}. {consent ? "Try it: connect your own account" : s.title}</h2>
           <p>{consent ? `Open your app, click your connect button, then approve on ${view.app}'s screen.` : s.text}</p>
           {s.copy.map(([name, value]) => (
@@ -144,6 +142,7 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
       );
     }
 
+    const titles = (list: Step[]) => list.map((x, n) => <li key={n}>{x.title} <span className="mut">({x.range})</span></li>);
     const agent = steps.filter(isCode);
     const human = steps.filter((x) => !isCode(x));
     return (
@@ -154,22 +153,27 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
           <button className={who === "me" ? "pri" : "sec"} aria-pressed={who === "me"} onClick={() => choose("me")}>Just me or my team</button>
           <button className={who === "others" ? "pri" : "sec"} aria-pressed={who === "others"} onClick={() => choose("others")}>My customers</button>
         </div>
-        <h2 className="verdict">{v.title}</h2>
+        <h2 className="verdict">{plan.difficulty.label}</h2>
+        <p>{plan.difficulty.reason}</p>
         {view.tested && who === "me" && <p className="small mut">We set this up ourselves and a real API call passed. <a className="src" href={`/audit#test-${view.slug}`}>See the test</a></p>}
         {view.flow && <div className="tip"><b>Not standard OAuth 2.0.</b> {view.flow.text} <Src url={view.flow.url}>Source</Src></div>}
-        {who === "others" && (
-          <p className="block"><b>Review time, in {view.app}&apos;s words</b><br />
-            {v.production ? <Said item={v.production} /> : "We found no published figure. Ask them before you promise a date."}
-          </p>
-        )}
+        <dl className="facts">
+          <dt>Effort</dt><dd>You: {plan.you} {plan.you === 1 ? "step" : "steps"}. Agent: {plan.agent} {plan.agent === 1 ? "step" : "steps"}.</dd>
+          <dt>Hands-on time</dt><dd>{steps.length ? <>{plan.time} <span className="who plain">estimate</span>{!!plan.missing.length && " Listed steps only."}</> : "No steps to estimate."}</dd>
+          <dt>Approval wait</dt><dd>{plan.wait.text} <Src url={plan.wait.url}>Source</Src></dd>
+        </dl>
         {v.gates.map((g, n) => (
           <div key={n} className="tip"><b>{g.name}.</b> {g.text}{g.when && ` Applies when ${g.when}.`} <Src url={g.url}>Source</Src></div>
         ))}
         {v.question && <div className="copy"><small>Ask them</small><code>{v.question}</code><CopyButton label="Copy" text={v.question} /></div>}
         <div className="can">
-          <div className="ok-a"><b>🤖 Your agent can</b><ul><li>Write the sign-in and token code</li><li>Make a test API call</li>{agent.map((x, n) => <li key={n}>{x.title}</li>)}</ul></div>
-          <div className="ok-h"><b>🙋 Only you should</b><ul>{human.map((x, n) => <li key={n}>{x.title}</li>)}<li>Keep the client secret private</li></ul></div>
+          <div className="ok-a"><b>🤖 Your agent can</b>{agent.length ? <ul>{titles(agent)}</ul> : <p>No code step was found in the docs.</p>}</div>
+          <div className="ok-h"><b>🙋 You take over to</b>{human.length ? <ul>{titles(human)}</ul> : <p>No step of yours was found in the docs.</p>}</div>
         </div>
+        <p className="small mut">Times are estimates of hands-on work, not waiting. Keep the client secret private.</p>
+        {!!plan.missing.length && (
+          <ul>{plan.missing.map((stage) => <li key={stage}><b>{stage}.</b> Not found in the docs: check <Src url={view.docsUrl}>{view.app} docs</Src>{!view.docsUrl && `${view.app} docs`}</li>)}</ul>
+        )}
         <details>
           <summary>Gate check</summary>
           <ul>{view.gateCheck.map((g) => <li key={g.name}><b>{g.name}: {g.status}</b>{g.label !== "unverified" && <> <Said item={g} /></>}</li>)}</ul>

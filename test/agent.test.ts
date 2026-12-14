@@ -400,7 +400,7 @@ test("an unverified claim shows no source link", async () => {
   const guide = await generate("Example", deps([llm(false)]));
   const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt: null }));
   assert.ok(guide.steps[0].evidence);
-  assert.ok(!html.includes("developers.example.com"));
+  assert.ok(!html.includes(">Source"), "the docs link for a missing stage is not a claim's source");
   assert.ok(!/<p[^>]*>(?:(?!<\/p>).)*<p/.test(html), "no paragraph inside a paragraph");
 });
 

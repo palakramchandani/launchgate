@@ -13,6 +13,7 @@ export function GuideView({ guide, attempt, who = "me" }: { guide: Guide; attemp
         <main>
           <div className="card">
             <h1>We couldn&apos;t find the setup docs</h1>
+            <h2 className="verdict">{view[who].plan.difficulty.label}</h2>
             <p className="mut">We did not read an official sign-in page for {guide.app}, so we will not guess at approval or timing.</p>
             <div className="row">
               <a className="btn pri" href={`/generate?app=${encodeURIComponent(guide.app)}`}>Try again</a>
