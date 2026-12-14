@@ -82,10 +82,10 @@
       "kind": "provider_review",
       "status": "found",
       "claim": {
-        "text": "Apps distributed outside the Slack Marketplace (unlisted apps) can only read message history at 1 request per minute, 15 messages at a time.",
+        "text": "Only for commercially distributed apps outside the Slack Marketplace, when newly created or newly installed: conversations.history and conversations.replies are limited to 1 request per minute, 15 messages at a time. Internal apps are not affected.",
         "evidence": {
           "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
-          "quote": "This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request."
+          "quote": "We're updating the rate limits for the conversations.history and conversations.replies Web API methods methods for non-Marketplace apps. This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request."
         },
         "appliesTo": {
           "audiences": [

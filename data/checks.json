@@ -5,7 +5,8 @@
     "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
     "quote": "Copy all three values and store them securely before you leave this screen. You cannot view the client secret or the webhook signing key again.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "github",
@@ -13,15 +14,17 @@
     "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
     "quote": "You can enter up to 10 callback URLs.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "notion",
     "claim": "You can start authorization as soon as you configure the integration's client credentials and redirect URI.",
     "url": "https://developers.notion.com/guides/authorization/overview",
-    "quote": "You can start authorization as soon as you configure the integration\u2019s client credentials and redirect URI; Marketplace submission or review is not required.",
+    "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "hubspot",
@@ -29,15 +32,17 @@
     "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
     "quote": "apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace.",
     "result": null,
-    "note": ""
+    "note": "Since reworded: the 25-install cap is for marketplace-distribution apps only.",
+    "ai": "Overstated"
   },
   {
     "app": "slack",
     "claim": "Apps distributed outside the Slack Marketplace (unlisted apps) can only read message history at 1 request per minute, 15 messages at a time.",
     "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
-    "quote": "This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called \u201cunlisted\u201d apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request.",
+    "quote": "This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request.",
     "result": null,
-    "note": ""
+    "note": "Since reworded: the limit is only on conversations.history and conversations.replies, for new non-Marketplace commercial installs.",
+    "ai": "Overstated"
   },
   {
     "app": "outlook",
@@ -45,7 +50,8 @@
     "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
     "quote": "No charges are associated with completing the prerequisites for publisher verification.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "gmail",
@@ -53,7 +59,8 @@
     "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
     "quote": "If your app uses sensitive or restricted scopes, then it must undergo an OAuth verification review process.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "linear",
@@ -61,7 +68,8 @@
     "url": "https://linear.app/developers/agents?noRedirect=1",
     "quote": "It does not cost anything to develop agents in Linear.",
     "result": null,
-    "note": ""
+    "note": "Since removed as an answer about payment: the sentence is about developing agents only.",
+    "ai": "Overstated"
   },
   {
     "app": "asana",
@@ -69,7 +77,8 @@
     "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
     "quote": "Submitting your app for review is not required to obtain a token. You only need to submit your app if you intend to: Make your app available to users in any Asana workspace, beyond your own organization or development environment",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "calendly",
@@ -77,7 +86,8 @@
     "url": "https://developer.calendly.com/api-docs/calendly-o-auth/o-auth/post-oauth-refresh-token",
     "quote": "Only 8 oauth tokens per user can be requested within a span of 1 minute",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "github",
@@ -85,7 +95,8 @@
     "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
     "quote": "Expire user access tokens is enabled by default.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "notion",
@@ -93,7 +104,8 @@
     "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
     "quote": "Installation scope cannot be changed after creation.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "hubspot",
@@ -101,7 +113,8 @@
     "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
     "quote": "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "slack",
@@ -109,7 +122,8 @@
     "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
     "quote": "the preliminary part of the review takes up to 10 business days to receive feedback, while the functional review takes up to 10 weeks for new submissions",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "outlook",
@@ -117,7 +131,8 @@
     "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
     "quote": "Verifying an app includes using a Microsoft AI Cloud Partner Program (CPP), formerly known as Microsoft Partner Network (MPN), account that's been verified",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "gmail",
@@ -125,7 +140,8 @@
     "url": "https://support.google.com/cloud/answer/7454865?hl=en",
     "quote": "Verify your website ownership through Search Console by using an account that is a Project Owner or a Project Editor on your OAuth project.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "linear",
@@ -133,7 +149,8 @@
     "url": "https://linear.app/developers/oauth-2-0-authentication",
     "quote": "The access token is valid for 24 hours and will need to be refreshed when it expires.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "asana",
@@ -141,7 +158,8 @@
     "url": "https://developers.asana.com/docs/publish-your-app#submit-for-review",
     "quote": "We aim to provide an initial response on app submissions within one week. However, the review timeline may vary depending on the complexity of the app.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "calendly",
@@ -149,7 +167,8 @@
     "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
     "quote": "1. Log in to Calendly, or sign up for a Calendly account. 2. Open Developer tools. In Calendly, open the Profile menu and select Developer.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "github",
@@ -157,7 +176,8 @@
     "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
     "quote": "The access token expires after eight hours, and the refresh token expires after six months without use.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "notion",
@@ -165,7 +185,8 @@
     "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
     "quote": "If multiple members in a workspace want to use the same OAuth integration, each user needs to complete the authorization flow individually.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "hubspot",
@@ -173,7 +194,8 @@
     "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
     "quote": "If your app has not yet been verified by the HubSpot Ecosystem Quality team, a warning banner will appear to alert the user that the app is unverified",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "slack",
@@ -181,7 +203,8 @@
     "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
     "quote": "Your app has been installed on 10 or more active workspaces and the service has been tested on those workspaces in accordance with the above bullet.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "outlook",
@@ -189,7 +212,8 @@
     "url": "https://learn.microsoft.com/en-us/entra/identity-platform/publisher-verification-overview",
     "quote": "The domain of the email address that's used during CPP account verification must either match the publisher domain that's set for the app or be a DNS-verified custom domain",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "gmail",
@@ -197,7 +221,8 @@
     "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
     "quote": "the restricted scopes verification process can potentially take several weeks to complete.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "linear",
@@ -205,7 +230,8 @@
     "url": "https://linear.app/developers/oauth-2-0-authentication",
     "quote": "Create a new OAuth2 Application and configure the redirect callback URLs to your application.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "asana",
@@ -213,7 +239,8 @@
     "url": "https://developers.asana.com/docs/oauth#request",
     "quote": "An access token (i.e., a bearer token, which lasts an hour)",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "calendly",
@@ -221,7 +248,8 @@
     "url": "https://developer.calendly.com/docs/authentication/creating-an-oauth-app",
     "quote": "Every OAuth app must use Proof Key for Code Exchange (PKCE) with the S256 method. If the authorization request does not include a code challenge, the request fails.",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   },
   {
     "app": "github",
@@ -229,14 +257,16 @@
     "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
     "quote": "A user or organization can own up to 100 OAuth apps.",
     "result": null,
-    "note": ""
+    "note": "Since removed from the GitHub guide.",
+    "ai": "Not found"
   },
   {
     "app": "notion",
     "claim": "Configure the integration with redirect URIs and installation scope.",
     "url": "https://developers.notion.com/guides/authorization/overview",
-    "quote": "Fill out the form with your connection details, including your redirect URI(s) under the OAuth configuration section and the connection\u2019s installation scope",
+    "quote": "Fill out the form with your connection details, including your redirect URI(s) under the OAuth configuration section and the connection’s installation scope",
     "result": null,
-    "note": ""
+    "note": "",
+    "ai": "Supported"
   }
 ]

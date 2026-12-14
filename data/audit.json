@@ -389,5 +389,77 @@
     "result": "Corrected",
     "change": "Only a statement about two-factor sign-in counts now.",
     "handChecked": false
+  },
+  {
+    "id": 27,
+    "date": "2026-12-14",
+    "app": "hubspot",
+    "topic": "Install cap stated too widely",
+    "agentSaid": "Apps on developer platform 2025.2 are capped at 25 installs until listed.",
+    "source": {
+      "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
+      "quote": "New apps created with the “marketplace” distribution type on the Developer Platform (or public apps migrated to it) are capped at 25 installs until they receive approval for the Marketplace listing."
+    },
+    "sourceShowed": "The cap is for marketplace-distribution apps only.",
+    "result": "Corrected",
+    "change": "Found by the AI pre-check. The guide now says which apps the cap covers.",
+    "handChecked": false
+  },
+  {
+    "id": 28,
+    "date": "2026-12-14",
+    "app": "hubspot",
+    "topic": "Listing requirement missed",
+    "agentSaid": "Listing only needed a review.",
+    "source": {
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "your app must have at least three active, unique installs."
+    },
+    "sourceShowed": "An app needs three active installs before it can be listed.",
+    "result": "Corrected",
+    "change": "Added to the HubSpot guide.",
+    "handChecked": false
+  },
+  {
+    "id": 29,
+    "date": "2026-12-14",
+    "app": "slack",
+    "topic": "Rate limit stated too widely",
+    "agentSaid": "Unlisted apps can only read message history at 1 request per minute.",
+    "source": {
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+      "quote": "We're updating the rate limits for the conversations.history and conversations.replies Web API methods methods for non-Marketplace apps."
+    },
+    "sourceShowed": "Two methods only, for new commercially distributed installs outside the Marketplace.",
+    "result": "Corrected",
+    "change": "Found by the AI pre-check. The guide now names the two methods and who is affected.",
+    "handChecked": false
+  },
+  {
+    "id": 30,
+    "date": "2026-12-14",
+    "app": "linear",
+    "topic": "Agent price read as the price of any app",
+    "agentSaid": "Payment ruled out: there is no cost to develop agents in Linear.",
+    "source": {
+      "url": "https://linear.app/developers/agents?noRedirect=1",
+      "quote": "It does not cost anything to develop agents in Linear."
+    },
+    "sourceShowed": "The sentence is about agents, not OAuth apps in general.",
+    "result": "Corrected",
+    "change": "Found by the AI pre-check. A sentence about agents no longer settles payment.",
+    "handChecked": false
+  },
+  {
+    "id": 31,
+    "date": "2026-12-14",
+    "app": "github",
+    "topic": "App limit not supported",
+    "agentSaid": "A user or organization can own up to 100 OAuth apps.",
+    "source": null,
+    "sourceShowed": "The AI pre-check did not find this on the page cited.",
+    "result": "Corrected",
+    "change": "Removed from the GitHub guide.",
+    "handChecked": false
   }
 ]

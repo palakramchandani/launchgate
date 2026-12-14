@@ -39,6 +39,9 @@ const aboutTokens = (g: Guide["gates"][number]) => g.kind === "provider_review" 
 // A price is a cost to know about, not a gate, when the same sentence offers a free way in.
 const freeToo = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "found" && /\bfree\b|\(paid\)/i.test(g.claim.evidence?.quote ?? "");
 
+// A provider saying its agent programme costs nothing does not say what an ordinary app costs.
+const agentsOnly = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "not_found" && /\bagents?\b/i.test(about(g.claim));
+
 // Redirects, tokens and test calls are code, so an agent does them. A person signs in and clicks.
 const AGENT_WORK = /^(send|redirect|handle|exchange|implement|build|receive|read|refresh|call|make|test|fetch)\b|token exchange|api call|redirect (the )?user|authorization request|get (the |an )?access token/i;
 const TEST_STEP = /\btest\b|api call/i;
@@ -67,7 +70,7 @@ export function finalize(guide: Guide): Guide {
       costs.push(g.claim);
       return { kind: g.kind, status: "unknown" as const, claim: blank("No page we read settles this.") };
     }
-    if (aboutTokens(g)) return { kind: g.kind, status: "unknown" as const, claim: blank("No page we read settles this.") };
+    if (aboutTokens(g) || agentsOnly(g)) return { kind: g.kind, status: "unknown" as const, claim: blank("No page we read settles this.") };
     if (g.claim.label === "unverified" || !onlyListing(about(g.claim), g.claim)) return g;
     addMilestone(g.claim);
     return { kind: g.kind, status: "unknown" as const, claim: blank(NO_GATE) };

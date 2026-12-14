@@ -5,7 +5,7 @@ export type Correction = {
   id: number; app: string; topic: string; agentSaid: string; sourceShowed: string; change: string; result: string; handChecked: boolean;
   source: { url: string; quote: string } | null; officialDocs?: { url: string; quote: string };
 };
-export type Check = { app: string; claim: string; url: string; quote: string; result: "Confirmed" | "Corrected" | "Couldn't verify" | null; note: string };
+export type Check = { app: string; claim: string; url: string; quote: string; result: "Confirmed" | "Corrected" | "Couldn't verify" | null; note: string; ai?: "Supported" | "Overstated" | "Not found" };
 
 const Link = ({ url }: { url: string }) =>
   host(url) ? <a className="text-blue-700 underline" href={url} target="_blank" rel="noreferrer">{host(url)}</a> : null;
@@ -16,6 +16,8 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
   const tested = guides.filter((g) => attempts[g.slug]);
   const name = (slug: string) => guides.find((g) => g.slug === slug)?.app ?? slug;
   const checked = checks.filter((c) => c.result).length;
+  const pre = checks.filter((c) => c.ai);
+  const preCount = (ai: Check["ai"]) => pre.filter((c) => c.ai === ai).length;
   return (
     <>
     <div className="top"><b>OAuth setup guides</b><span><a className="navbtn" href="/">Search</a></span></div>
@@ -73,12 +75,25 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
         ))}
       </ul>
 
+      {!!pre.length && (
+        <>
+          <h2 className="mt-10 text-xl font-semibold">AI pre-check of {pre.length} claims</h2>
+          <p className="text-sm text-neutral-600">
+            {preCount("Supported")} supported, {preCount("Overstated")} overstated, {preCount("Not found")} not found. An AI compared each claim with
+            its source. This is not a check by a person.
+          </p>
+          <ul className="mt-2 list-disc pl-5">
+            {pre.filter((c) => c.ai !== "Supported").map((c, i) => <li key={i}><span className="font-medium">{name(c.app)}, {c.ai!.toLowerCase()}:</span> {c.claim} {c.note}</li>)}
+          </ul>
+        </>
+      )}
+
       <h2 className="mt-10 text-xl font-semibold">Claims checked by a person: {checked} of {checks.length}</h2>
       <p className="text-sm text-neutral-600">A quote that is really on the page can still be misread, so these need a human to compare them.</p>
       <ul className="mt-3 space-y-3">
         {checks.map((c, i) => (
           <li key={i}>
-            <p><span className="font-medium">{name(c.app)}:</span> {c.claim} <span className="text-neutral-500">({c.result ?? "not checked yet"})</span></p>
+            <p><span className="font-medium">{name(c.app)}:</span> {c.claim} <span className="text-neutral-500">({c.result ?? "not checked by a person"}{c.ai && `; AI pre-check: ${c.ai.toLowerCase()}`})</span></p>
             <p className="text-sm text-neutral-600">“{c.quote}” <Link url={c.url} /></p>
             {c.note && <p className="text-sm">{c.note}</p>}
           </li>

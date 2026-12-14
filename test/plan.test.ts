@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AuditView } from "../app/audit/AuditView.tsx";
 import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
+import checks from "../data/checks.json";
+import { finalize } from "../src/finalize.ts";
 import { fileGuide } from "../src/library.ts";
 import { approvalWait, difficulty, kindOf, missingStages, span, total, type PlanInput } from "../src/plan.ts";
 import { guideView } from "../src/view.ts";
@@ -67,4 +70,19 @@ test("the plan screen shows effort, estimate and wait", async () => {
   assert.match(html, /You: (<!-- -->)?\d/);
   assert.match(html, /estimate/);
   assert.match(html, /Not found in the docs/);
+});
+
+test("a price for agents does not settle payment", async () => {
+  const linear = (await fileGuide("linear"))!;
+  const payment = linear.gates.find((g) => g.kind === "payment")!;
+  const agentsFree = { ...payment, status: "not_found" as const, claim: { ...payment.claim, text: "There is no cost to develop agents in Linear.", label: "sourced" as const } };
+  const done = finalize({ ...linear, gates: [agentsFree] });
+  assert.equal(done.gates[0].status, "unknown");
+});
+
+test("the AI pre-check is shown apart from a person's check", () => {
+  const audit = renderToStaticMarkup(createElement(AuditView, { guides: [], attempts: {}, others: 0, corrections: [], checks: checks as never }));
+  const text = audit.replaceAll("<!-- -->", "");
+  assert.match(text, /26 supported, 3 overstated, 1 not found/);
+  assert.match(text, /checked by a person: 0 of 30/);
 });

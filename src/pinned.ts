@@ -47,8 +47,8 @@ export const PINNED: Record<string, Pin> = {
     pages: [slackLimits, slackReview],
     gate: {
       kind: "provider_review",
-      text: "Apps distributed outside the Slack Marketplace (unlisted apps) can only read message history at 1 request per minute, 15 messages at a time.",
-      evidence: { url: slackLimits, quote: "This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request." },
+      text: "Only for commercially distributed apps outside the Slack Marketplace, when newly created or newly installed: conversations.history and conversations.replies are limited to 1 request per minute, 15 messages at a time. Internal apps are not affected.",
+      evidence: { url: slackLimits, quote: "We're updating the rate limits for the conversations.history and conversations.replies Web API methods methods for non-Marketplace apps. This rate limit reduction will apply only to applications that are commercially distributed outside of the Marketplace (also called “unlisted” apps). It will immediately impact affect new unlisted applications and new installations of existing unlisted non-Marketplace applications. The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request." },
       appliesTo: { audiences: outsiders, access: ["read", "read_sensitive"] },
     },
     timeToProduction: {
@@ -61,8 +61,8 @@ export const PINNED: Record<string, Pin> = {
     pages: [hubspotCap, hubspotListing],
     gate: {
       kind: "provider_review",
-      text: "Apps created on, or moved to, developer platform 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace.",
-      evidence: { url: hubspotCap, quote: "apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace." },
+      text: "Marketplace-distribution apps on developer platform 2025.2 are capped at 25 installs until listed on the HubSpot Marketplace. Private-distribution apps are not under this cap: they have their own limit of 10 customers (100 for Solutions Partners).",
+      evidence: { url: hubspotCap, quote: "New apps created with the “marketplace” distribution type on the Developer Platform (or public apps migrated to it) are capped at 25 installs until they receive approval for the Marketplace listing." },
       appliesTo: { audiences: outsiders, access: [] },
     },
     timeToProduction: {
@@ -70,6 +70,13 @@ export const PINNED: Record<string, Pin> = {
       evidence: { url: hubspotListing, quote: "the HubSpot Ecosystem Quality team will complete an initial review within 10 business days." },
       appliesTo: { audiences: outsiders, access: [] },
     },
+    gotchas: [
+      {
+        text: "Marketplace listing needs at least 3 active installs: separate HubSpot accounts, unaffiliated with your organization, with app activity in the past 30 days.",
+        evidence: { url: hubspotListing, quote: "your app must have at least three active, unique installs." },
+        appliesTo: { audiences: outsiders, access: [] },
+      },
+    ],
   },
   gmail: {
     pages: [

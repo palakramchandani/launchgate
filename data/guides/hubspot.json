@@ -78,10 +78,10 @@
       "kind": "provider_review",
       "status": "found",
       "claim": {
-        "text": "Apps created on, or moved to, developer platform 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace.",
+        "text": "Marketplace-distribution apps on developer platform 2025.2 are capped at 25 installs until listed on the HubSpot Marketplace. Private-distribution apps are not under this cap: they have their own limit of 10 customers (100 for Solutions Partners).",
         "evidence": {
           "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
-          "quote": "apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace."
+          "quote": "New apps created with the “marketplace” distribution type on the Developer Platform (or public apps migrated to it) are capped at 25 installs until they receive approval for the Marketplace listing."
         },
         "appliesTo": {
           "audiences": [
@@ -176,7 +176,7 @@
         "access": []
       },
       "title": "Implement OAuth",
-      "actor": "human",
+      "actor": "agent",
       "doneWhen": "The app can successfully exchange an authorization code for an access token.",
       "label": "unverified",
       "why": "no_quote"
@@ -210,19 +210,19 @@
   ],
   "gotchas": [
     {
-      "text": "New apps created on the latest Developer Platform are capped at 25 installs until they are listed on the Marketplace.",
+      "text": "Marketplace listing needs at least 3 active installs: separate HubSpot accounts, unaffiliated with your organization, with app activity in the past 30 days.",
       "evidence": {
-        "url": "https://developers.hubspot.com/changelog/new-marketplace-distribution-app-install-limits",
-        "quote": "Starting on September 22nd, 2025, apps that are created or migrated to version 2025.2 are capped at 25 installs until they are listed on the HubSpot Marketplace."
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+        "quote": "your app must have at least three active, unique installs."
       },
       "appliesTo": {
         "audiences": [
+          "customers",
           "public"
         ],
         "access": []
       },
-      "label": "unverified",
-      "why": "checker_rejected"
+      "label": "sourced"
     },
     {
       "text": "Unverified apps will display a warning banner to users during installation.",
@@ -286,9 +286,9 @@
     "claims": 16,
     "quoted": 7,
     "onPage": 7,
-    "sourced": 4,
+    "sourced": 5,
     "community": 0,
-    "unverified": 12
+    "unverified": 11
   },
   "model": "gemini-3.1-flash-lite"
 }

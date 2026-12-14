@@ -20,18 +20,15 @@
   "gates": [
     {
       "kind": "payment",
-      "status": "not_found",
+      "status": "unknown",
       "claim": {
-        "text": "There is no cost to develop agents in Linear.",
-        "evidence": {
-          "url": "https://linear.app/developers/agents?noRedirect=1",
-          "quote": "It does not cost anything to develop agents in Linear."
-        },
+        "text": "No page we read settles this.",
+        "evidence": null,
         "appliesTo": {
           "audiences": [],
           "access": []
         },
-        "label": "sourced"
+        "label": "unverified"
       }
     },
     {
@@ -174,7 +171,7 @@
         "access": []
       },
       "title": "Send user to consent screen",
-      "actor": "human",
+      "actor": "agent",
       "doneWhen": "User is redirected to Linear.",
       "label": "sourced"
     },
@@ -284,9 +281,9 @@
     "claims": 17,
     "quoted": 11,
     "onPage": 11,
-    "sourced": 10,
+    "sourced": 9,
     "community": 0,
-    "unverified": 7
+    "unverified": 8
   },
   "model": "gemini-3.1-flash-lite",
   "liveChecks": [

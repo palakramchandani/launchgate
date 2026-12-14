@@ -252,18 +252,6 @@
       "label": "sourced"
     },
     {
-      "text": "You can own up to 100 OAuth apps.",
-      "evidence": {
-        "url": "https://developer.github.com/apps/building-integrations/setting-up-and-registering-oauth-apps/registering-oauth-apps",
-        "quote": "A user or organization can own up to 100 OAuth apps."
-      },
-      "appliesTo": {
-        "audiences": [],
-        "access": []
-      },
-      "label": "sourced"
-    },
-    {
       "text": "Starting January 5, 2027, newly registered OAuth apps will only support expiring user access tokens.",
       "evidence": {
         "url": "https://developer.github.com/apps/building-oauth-apps/creating-an-oauth-app",
@@ -342,10 +330,10 @@
   ],
   "stats": {
     "pages": 10,
-    "claims": 19,
+    "claims": 18,
     "quoted": 13,
     "onPage": 13,
-    "sourced": 11,
+    "sourced": 10,
     "community": 0,
     "unverified": 8
   },
