@@ -1,0 +1,36 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { generate } from "./generate.ts";
+import { composio, gemini, groq, tavily, type Llm } from "./providers.ts";
+import { Attempt, ACCESS, AUDIENCES } from "./schema.ts";
+import { verdict } from "./verdict.ts";
+
+const env = process.env;
+const input = process.argv.slice(2).join(" ");
+if (!input) throw new Error('Usage: npm run guide -- "Calendly"');
+if (!env.TAVILY_API_KEY) throw new Error("Set TAVILY_API_KEY in .env");
+
+const llms: Llm[] = [];
+if (env.GEMINI_API_KEY) llms.push(gemini(env.GEMINI_API_KEY, env.GEMINI_MODEL || "gemini-3.5-flash"));
+if (env.GROQ_API_KEY) llms.push(groq(env.GROQ_API_KEY, env.GROQ_MODEL || "openai/gpt-oss-120b"));
+if (!llms.length) throw new Error("Set GEMINI_API_KEY or GROQ_API_KEY in .env");
+
+const guide = await generate(input, {
+  search: tavily(env.TAVILY_API_KEY),
+  llms,
+  composio: env.COMPOSIO_API_KEY ? composio(env.COMPOSIO_API_KEY) : undefined,
+  attempt: async (slug) => {
+    try {
+      return Attempt.parse(JSON.parse(await readFile(`data/attempts/${slug}.json`, "utf8")));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw e;
+    }
+  },
+  emit: (step) => console.log("•", step),
+});
+
+await mkdir("data/guides", { recursive: true });
+await writeFile(`data/guides/${guide.slug}.json`, JSON.stringify(guide, null, 2));
+console.log(`Saved data/guides/${guide.slug}.json`);
+for (const audience of AUDIENCES)
+  for (const access of ACCESS) console.log(audience, access, "->", verdict(guide, { audience, access }).tier);
