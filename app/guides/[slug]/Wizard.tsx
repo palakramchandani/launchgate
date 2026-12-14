@@ -36,6 +36,7 @@ function agentPrompt(view: View, steps: Step[], url: string) {
     view.flow
       ? `${view.app} does not use standard OAuth 2.0 (its docs use ${view.flow.terms.join(", ")}). Do not use a generic OAuth library; follow the flow in the docs.\nYou do: the redirect to ${view.app}, the callback, every check the docs ask for, the token request, token storage, and one real API call to prove it works.`
       : `You do: the redirect to ${view.app} with a random state, the callback, the state check, the code-for-token exchange, token storage, refresh if tokens expire, and one real API call to prove it works.`,
+    ...(steps.some((s) => s.copy.length) ? ["From the docs:", ...steps.filter((s) => s.quote).map((s) => `- ${s.text}`), ...watch.map((g) => `- ${g.text}`), ""] : []),
     `Read ${key}_CLIENT_ID and ${key}_CLIENT_SECRET (or the key and secret the docs name) from .env. Never print secrets or tokens.`,
     ...(view.extra ? [view.extra.test] : []),
     "",
@@ -114,6 +115,10 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
           <span className={code ? "who ag" : "who"}>{code ? "🤖 Your agent can do this" : "🙋 You do this"}</span>
           <h2>{i + 1}. {consent ? "Try it: connect your own account" : s.title}</h2>
           <p>{consent ? `Open your app, click your connect button, then approve on ${view.app}'s screen.` : s.text}</p>
+          {s.copy.map(([name, value]) => (
+            <div key={name} className="copy"><small>{name}</small><code>{value}</code><CopyButton label="Copy" text={value} /></div>
+          ))}
+          {s.quote && <blockquote className="quote">From {view.app}&apos;s docs: “{s.quote}”</blockquote>}
           {i === 0 && view.extra && (
             <>
               {view.extra.values.map(([name, value]) => {

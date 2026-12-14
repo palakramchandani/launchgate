@@ -57,3 +57,4 @@ summary { cursor: pointer; font-weight: 600; }
 .card ul .item { margin-left: -18px; }
 .foot { color: #a9abc9; font-size: 13px; text-align: center; padding: 0 18px 30px; margin-top: 16px; }
 .foot a { color: inherit; text-decoration: underline; }
+.quote { margin-top: 12px; border-left: 3px solid #d9d9e8; padding-left: 10px; font-size: 13px; color: #62647c; overflow-wrap: anywhere; }

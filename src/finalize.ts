@@ -39,6 +39,21 @@ const aboutTokens = (g: Guide["gates"][number]) => g.kind === "provider_review" 
 // A price is a cost to know about, not a gate, when the same sentence offers a free way in.
 const freeToo = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "found" && /\bfree\b|\(paid\)/i.test(g.claim.evidence?.quote ?? "");
 
+// Redirects, tokens and test calls are code, so an agent does them. A person signs in and clicks.
+const AGENT_WORK = /^(send|redirect|handle|exchange|implement|build|receive|read|refresh|call|make|test|fetch)\b|token exchange|api call|redirect (the )?user|authorization request|get (the |an )?access token/i;
+const TEST_STEP = /\btest\b|api call/i;
+
+function tidySteps(steps: Guide["steps"]): Guide["steps"] {
+  let tested = false;
+  return steps.flatMap((s) => {
+    if (TEST_STEP.test(s.title)) {
+      if (tested) return [];
+      tested = true;
+    }
+    return [AGENT_WORK.test(s.title) ? { ...s, actor: "agent" as const } : s];
+  });
+}
+
 /** Rules that need no model, so they can also be re-applied to a saved guide. */
 export function finalize(guide: Guide): Guide {
   const milestones: Claim[] = [...(guide.milestones ?? [])];
@@ -71,9 +86,10 @@ export function finalize(guide: Guide): Guide {
   const timeToFirstConnection = time(guide.timeToFirstConnection, ask.first(guide.app));
   const timeToProduction = time(guide.timeToProduction, ask.production(guide.app));
 
+  const steps = tidySteps(guide.steps);
   const shown = [
     ...gates.map((g) => g.claim), timeToFirstConnection, timeToProduction,
-    ...guide.steps, ...costs, ...guide.gotchas, ...guide.blockers.map((b) => b.whatToDo), ...milestones,
+    ...steps, ...costs, ...guide.gotchas, ...guide.blockers.map((b) => b.whatToDo), ...milestones,
   ];
   const count = (label: Claim["label"]) => shown.filter((c) => c.label === label).length;
   return {
@@ -83,6 +99,7 @@ export function finalize(guide: Guide): Guide {
     gates,
     gotchas: [...costs, ...guide.gotchas],
     milestones,
+    steps,
     timeToFirstConnection,
     timeToProduction,
     stats: { ...guide.stats, claims: shown.length, sourced: count("sourced"), community: count("community"), unverified: count("unverified") },

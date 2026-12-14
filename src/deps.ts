@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Deps } from "./generate.ts";
+import { readPage } from "./liveCheck.ts";
 import { composio, gemini, groq, modelList, tavily, tavilyExtract, type Llm } from "./providers.ts";
 import { Attempt } from "./schema.ts";
 
@@ -26,6 +27,7 @@ export function depsFromEnv(env: NodeJS.ProcessEnv = process.env, timeoutMs = 90
   return {
     search: tavily(env.TAVILY_API_KEY),
     extract: tavilyExtract(env.TAVILY_API_KEY),
+    read: readPage,
     llms,
     composio: env.COMPOSIO_API_KEY ? composio(env.COMPOSIO_API_KEY) : undefined,
     attempt: readAttempt,

@@ -19,6 +19,7 @@ Creating an OAuth client takes minutes. Getting it allowed to serve other people
 
 | Decision | Why |
 |---|---|
+| Login and token addresses, fields and expiry times are read by code | From the page's own HTML, including tables and code samples. These steps are quotes, not model summaries, and are not checked by a second model |
 | The model never labels its own claims | A claim is "sourced" only if its quote is on an official page (checked in code) and a second model pass agrees the quote supports it |
 | A gate stays "unknown" unless the provider settles it | Silence is not evidence that there is no gate. Ruling one out needs words that deny it |
 | A time needs a duration in the quote | Otherwise it shows "Not published" and the question to ask the provider |

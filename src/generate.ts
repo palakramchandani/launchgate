@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { extractApiFacts, stepsFromFacts } from "./apiFacts.ts";
+import { htmlToText } from "./pageText.ts";
 import { brandName, classifyFlow, developerHosts, isAuthPage, mentionedDocDomains, namedDomains, showsSignIn } from "./discover.ts";
 import { finalize } from "./finalize.ts";
 import { PINNED } from "./pinned.ts";
@@ -11,6 +13,7 @@ import { bareName, host, isOfficial, isRelated, officialDomains, quoteOnPage, re
 export type Deps = {
   search: Search;
   extract?: Extract;
+  read?: (url: string, domains: string[]) => Promise<string | null>; // a page's own HTML
   llms: Llm[]; // tried in order
   composio?: Composio;
   attempt?: (slug: string) => Promise<Attempt | null>;
@@ -165,6 +168,27 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   for (const p of [...batches.flatMap((r) => r.filter((x) => isAuthPage(x, domains)).slice(0, 2)), ...batches.flatMap((r) => r.slice(0, 3))]) {
     if (p.text && host(p.url) && !pin?.skip?.test(p.url) && !/deprecat/i.test(p.url) && (pin?.pages.includes(p.url) || isRelated(p, brand, domains)) && !pages.some((x) => x.url === p.url)) pages.push(p);
   }
+  // Text extractors drop addresses, tables and code samples, so read the sign-in pages directly too.
+  const SIGN_IN = /oauth|auth|log-?in|sign-?in|token|session/i;
+  const readDirectly = async (list: Page[]) =>
+    Promise.all(
+      list.filter((p) => isOfficial(p.url, domains) && (SIGN_IN.test(p.url) || isAuthPage(p, domains))).slice(0, 6).map(async (p) => {
+        const html = await deps.read?.(p.url, domains).catch(() => null);
+        const text = html ? htmlToText(html) : "";
+        if (text.length > 300) p.text = `${text}\n${p.text}`;
+      }),
+    );
+  await readDirectly(pages);
+  const signInPages = () => pages.filter((p) => isAuthPage(p, domains));
+  let facts = extractApiFacts(signInPages(), domains);
+  if (deps.read && domains.length && (!facts.login || !facts.token)) {
+    const more = (await deps.search(`${brand} API login URL access token request URL`, developerHosts(domains)))
+      .filter((p) => isOfficial(p.url, domains) && !pages.some((x) => x.url === p.url))
+      .slice(0, 4);
+    await readDirectly(more);
+    pages.push(...more);
+    facts = extractApiFacts(signInPages(), domains);
+  }
   const authPages = pages.filter((p) => isAuthPage(p, domains) || pin?.pages.includes(p.url));
   // Without the provider's own sign-in page there is nothing to base a verdict on.
   if (!authPages.length) throw new NoDocs(name);
@@ -260,6 +284,15 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
   const blockers = draft.blockers.map((b) => ({ problem: b.problem, whatToDo: done(b.whatToDo) }));
   const stats = { pages: pages.length, claims: 0, quoted: claims.filter((c) => c.evidence).length, onPage: onPage.length, sourced: 0, community: 0, unverified: 0 };
 
+  // When the pages give both addresses, the path is written from them and not by the model.
+  const built = pin?.steps ? null : stepsFromFacts(facts);
+  const checkedFact = <C extends Claim>(c: C): C => (c.label === "sourced" && !quoteOnPage(c.evidence, pages) ? { ...c, label: "unverified" } : c);
+  const path = built && {
+    steps: built.steps.map(checkedFact),
+    // An unconfirmed model warning would sit next to, and often contradict, what the page says.
+    gotchas: [...built.gotchas.map(checkedFact), ...gotchas.filter((c) => c.label !== "unverified")],
+  };
+
   return finalize({
     slug,
     app: name,
@@ -273,8 +306,8 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
     milestones: [],
     timeToFirstConnection: done(draft.timeToFirstConnection),
     timeToProduction: done(draft.timeToProduction),
-    steps,
-    gotchas,
+    steps: path?.steps ?? steps,
+    gotchas: path?.gotchas ?? gotchas,
     blockers,
     attempt: (await deps.attempt?.(slug)) ?? null,
     sources: pages.map((p) => p.url),

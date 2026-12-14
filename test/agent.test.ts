@@ -16,6 +16,8 @@ import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
 import { answer, launch } from "../src/words.ts";
 import { findGuide } from "../src/library.ts";
+import { extractApiFacts, stepsFromFacts } from "../src/apiFacts.ts";
+import { htmlToText } from "../src/pageText.ts";
 import { brandName, flowWarning, isAuthPage } from "../src/discover.ts";
 import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
@@ -626,4 +628,52 @@ test("a price with a free option beside it is a warning, not a gate", async () =
   const done = finalize(g);
   assert.equal(done.gates.find((x) => x.kind === "payment")!.status, "unknown");
   assert.ok(done.gotchas.some((c) => c.evidence?.quote.includes("500 per month")));
+});
+
+const loginDoc = `<html><body><h1>Web login</h1><p>Customers sign in with their trading account credentials on our page.</p><p>Your PartnerKey is provided with your API credentials.</p>
+<pre>https://api.acme.test/Login/Index?PartnerKey=<span>&lt;key&gt;</span>&amp;ReturnURL=&lt;url&gt;</pre>
+<p>A successful login comes with a TicketToken as a URL query parameter.</p>
+<p>Login is based on PIN and a real-time TOTP code.</p>
+<p>https://www.google.com/?TicketToken=abc&amp;state=x</p>
+<p>The request token generated at login remains valid for 45 min from its creation.</p></body></html>`;
+const tokenDoc = `<html><body><h1>Access token</h1><p>REQUEST URL</p><p>https://api.acme.test/v1/GetAccessToken</p>
+<p>Request body</p><pre>{
+"head": { "Key": "{{key}}" },
+"body": { "TicketToken": "{{t}}", "SecretWord": "{{s}}" }
+}</pre><p>This access token can be used to call all further APIs.</p>
+<p>The access token expires every day at 11:59 PM.</p></body></html>`;
+
+const acmePages = [
+  { url: "https://docs.acme.test/oauth-login", title: "", text: htmlToText(loginDoc) },
+  { url: "https://docs.acme.test/access-token", title: "", text: htmlToText(tokenDoc) },
+];
+
+test("addresses, fields and expiry are read from reference pages", () => {
+  const f = extractApiFacts(acmePages, ["acme.test"]);
+  assert.equal(f.login!.endpoint, "https://api.acme.test/Login/Index");
+  assert.deepEqual(f.login!.params, ["PartnerKey", "ReturnURL"]);
+  assert.equal(f.token!.endpoint, "https://api.acme.test/v1/GetAccessToken");
+  assert.deepEqual(f.token!.fields, ["Key", "TicketToken", "SecretWord"]);
+  assert.deepEqual(f.returns!.names, ["TicketToken", "state"]);
+  assert.equal(f.expiry.length, 2);
+  assert.equal(f.account!.kind, "trading account");
+  assert.ok(f.twoFactor);
+});
+
+test("steps built from the pages quote them, and code is the agent's work", () => {
+  const built = stepsFromFacts(extractApiFacts(acmePages, ["acme.test"]))!;
+  for (const c of [...built.steps, ...built.gotchas]) assert.ok(quoteOnPage(c.evidence, acmePages), c.text);
+  assert.deepEqual(built.steps.map((s) => s.actor), ["human", "agent", "human", "agent", "agent", "agent"]);
+  assert.match(built.steps[3].text, /TicketToken is not the access token/);
+});
+
+test("without both addresses nothing is built", () => {
+  assert.equal(stepsFromFacts(extractApiFacts([acmePages[0]], ["acme.test"])), null);
+});
+
+test("redirect and token steps are the agent's, and there is one test step", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  const step = (title: string) => ({ ...g.steps[0], title, actor: "human" as const });
+  const done = finalize({ ...g, steps: ["Register the app", "Send user to consent screen", "Token exchange", "First API call", "Test with a real API call"].map(step) });
+  assert.deepEqual(done.steps.map((s) => [s.title, s.actor]), [["Register the app", "human"], ["Send user to consent screen", "agent"], ["Token exchange", "agent"], ["First API call", "agent"]]);
 });

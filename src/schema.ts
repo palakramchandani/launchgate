@@ -86,7 +86,7 @@ export type Guide = {
   milestones: Claim[]; // optional, such as a marketplace listing
   timeToFirstConnection: Claim;
   timeToProduction: Claim;
-  steps: (Claim & { title: string; actor: "agent" | "human"; doneWhen: string })[];
+  steps: (Claim & { title: string; actor: "agent" | "human"; doneWhen: string; copy?: [string, string][] })[];
   gotchas: Claim[];
   blockers: { problem: string; whatToDo: Claim }[];
   attempt: Attempt | null;

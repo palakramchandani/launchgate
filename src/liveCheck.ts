@@ -75,3 +75,41 @@ export async function checkLink(url: string, domains: string[], fetchStatus: Get
   }
   return { url, ok: false, detail: "too many redirects" };
 }
+
+const MAX_BYTES = 2_000_000;
+export type Fetched = { status: number; location?: string; type: string; body: string };
+export type GetBody = (url: string) => Promise<Fetched>;
+
+const getBody: GetBody = (url) =>
+  new Promise((resolve, reject) => {
+    const req = request(url, { method: "GET", lookup: publicLookup, headers: { "User-Agent": "launchgate-link-check", Accept: "text/html" }, signal: AbortSignal.timeout(12_000) }, (res) => {
+      const chunks: Buffer[] = [];
+      let size = 0;
+      const done = () => resolve({ status: res.statusCode ?? 0, location: res.headers.location, type: String(res.headers["content-type"] ?? ""), body: Buffer.concat(chunks).toString("utf8") });
+      res.on("data", (c: Buffer) => {
+        size += c.length;
+        if (size > MAX_BYTES) return void (done(), res.destroy());
+        chunks.push(c);
+      });
+      res.on("end", done);
+      res.on("error", reject);
+    });
+    req.on("error", reject);
+    req.end();
+  });
+
+/** Reads one official page under the same rules as a link check. Null when it may not or cannot be read. */
+export async function readPage(url: string, domains: string[], fetchBody: GetBody = getBody): Promise<string | null> {
+  let next = url;
+  for (let hop = 0; hop < 4; hop++) {
+    if (refusal(next, domains)) return null;
+    const res = await fetchBody(next).catch(() => null);
+    if (!res) return null;
+    if (res.status >= 300 && res.status < 400 && res.location) {
+      next = new URL(res.location, next).href;
+      continue;
+    }
+    return res.status === 200 && /html|text\/plain|markdown/.test(res.type) ? res.body : null;
+  }
+  return null;
+}
