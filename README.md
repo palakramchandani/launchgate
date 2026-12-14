@@ -2,7 +2,7 @@
 
 Tells a developer what stands between them and a live OAuth app for a given provider: the gates, the approval, the time, and the evidence for each.
 
-Live: https://launchgate-tau.vercel.app · Audit: https://launchgate-tau.vercel.app/audit
+Live: https://launchgate-tau.vercel.app · Audit: https://launchgate-tau.vercel.app/audit · Source: https://github.com/palakramchandani/launchgate
 
 ## The problem
 
@@ -40,7 +40,7 @@ Creating an OAuth client takes minutes. Getting it allowed to serve other people
 ## Limitations
 
 - **Free model quotas are small.** The better Gemini models allow about 20 requests a day each. After that a smaller model, or a Groq backup that reads less of each page, writes the guides, and they are noticeably weaker. The same app can come out differently from one run to the next.
-- **Generation is limited** to 5 per visitor and 20 in total per day, and takes one to four minutes.
+- **Generation is limited** to 5 per visitor and 60 in total per day on the live site, and takes one to four minutes.
 - **Quote matching reduces errors but does not remove them.** A real quote can still be misread. The audit page lists cases found so far.
 - **Retrieval misses things.** "Not published" means not found in the pages read, not that the provider never says it.
 - **Docs on third-party hosts** (for example `name.readme.io`) are labelled as not from the provider.
