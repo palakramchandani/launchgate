@@ -57,19 +57,34 @@ test("an approval wait is the provider's figure or a question, never a guess", (
 test("saved guides get a plan per audience", async () => {
   const gmail = await view("gmail");
   assert.equal(gmail.others.plan.difficulty.label, "Needs provider review");
-  assert.ok(gmail.me.plan.missing.includes("Sign-in and token code"));
+  assert.deepEqual([gmail.me.plan.missing, gmail.others.plan.missing], [[], []]);
   assert.equal((await view("linear")).others.plan.difficulty.label, "Approval unconfirmed");
   const github = await view("github");
   assert.equal(github.me.plan.difficulty.label, "Straightforward to start");
-  assert.deepEqual([github.me.plan.you, github.me.plan.agent], [3, 2]);
+  assert.deepEqual([github.me.plan.effort!.you, github.me.plan.effort!.agent], [3, 2]);
   assert.equal(github.others.plan.wait.text, "Not published: ask GitHub");
 });
 
 test("the plan screen shows effort, estimate and wait", async () => {
-  const html = renderToStaticMarkup(createElement(GuideView, { guide: (await fileGuide("gmail"))!, attempt: null }));
-  assert.match(html, /You: (<!-- -->)?\d/);
+  const html = renderToStaticMarkup(createElement(GuideView, { guide: (await fileGuide("github"))!, attempt: null }));
+  assert.match(html, /You: (<!-- -->)?3/);
   assert.match(html, /estimate/);
-  assert.match(html, /Not found in the docs/);
+});
+
+test("a guide with a missing stage has no total or step count, only per-step ranges", async () => {
+  const guide = (await fileGuide("outlook"))!;
+  assert.equal(guideView(guide, null).me.plan.effort, null);
+  const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt: null }));
+  assert.match(html, /Incomplete guide: time not estimated/);
+  assert.ok(!html.includes("You: ") && !html.includes("Hands-on time"));
+  assert.match(html, /\d+ min to/);
+});
+
+test("a passed real test makes your own use straightforward, unless a gate was found", () => {
+  const tried = { ...facts, tested: true, steps: [step("Register the app", { label: "unverified" })] };
+  assert.equal(difficulty(tried).label, "Straightforward to start");
+  assert.equal(difficulty({ ...tried, gates: [review] }).label, "Needs provider review");
+  assert.equal(difficulty({ ...tried, who: "others" }).label, "Approval unconfirmed");
 });
 
 test("a price for agents does not settle payment", async () => {

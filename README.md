@@ -10,7 +10,7 @@ Creating an OAuth client takes minutes. Being allowed to serve other people can 
 
 Each guide answers, separately for your own use and for customers:
 
-- **Difficulty**, with the reason. "Straightforward to start" is only ever said about your own use.
+- **Difficulty**, with the reason. "Straightforward to start" is only ever said about your own use, where no gate was found and either a step is confirmed by the provider's docs or our real test passed.
 - **Effort and hands-on time:** your steps, the agent's steps, and an estimated range for each.
 - **Approval wait:** the provider's published figure with its source, or "Not published".
 - **Requirements**, each linked to its source or marked unconfirmed, and any setup stage the docs did not give us.
@@ -41,9 +41,8 @@ GitHub, Notion and Gmail each completed sign-in, token exchange, a real API call
 
 ## Limitations
 
-- **Time figures are our estimates**, a fixed range per type of step, not measurements or provider figures. They cover listed steps only.
+- **Time figures are our estimates**, a fixed range per type of step, not measurements or provider figures. A guide missing a setup stage shows no total and no step count, only the range on each step.
 - **Missing setup stages** in the committed guides:
-  - Gmail: register, keys, redirect URL, sign-in code, test call
   - Outlook: keys, redirect URL, sign-in code, test call
   - Calendly: keys, redirect URL, test call
   - Slack: register, test call

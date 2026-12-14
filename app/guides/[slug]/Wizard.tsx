@@ -90,7 +90,7 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
     if (screen === "end")
       return (
         <>
-          <h1>{done.length >= steps.length ? "All steps done" : `${done.length} of ${steps.length} steps done`}</h1>
+          <h1>{!plan.effort ? "End of the listed steps. This guide is incomplete." : done.length >= steps.length ? "All steps done" : `${done.length} of ${steps.length} steps done`}</h1>
           {!!view.gotchas.length && (
             <>
               <p className="mut">Before real users arrive:</p>
@@ -158,8 +158,14 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
         {view.tested && who === "me" && <p className="small mut">We set this up ourselves and a real API call passed. <a className="src" href={`/audit#test-${view.slug}`}>See the test</a></p>}
         {view.flow && <div className="tip"><b>Not standard OAuth 2.0.</b> {view.flow.text} <Src url={view.flow.url}>Source</Src></div>}
         <dl className="facts">
-          <dt>Effort</dt><dd>You: {plan.you} {plan.you === 1 ? "step" : "steps"}. Agent: {plan.agent} {plan.agent === 1 ? "step" : "steps"}.</dd>
-          <dt>Hands-on time</dt><dd>{steps.length ? <>{plan.time} <span className="who plain">estimate</span>{!!plan.missing.length && " Listed steps only."}</> : "No steps to estimate."}</dd>
+          {plan.effort ? (
+            <>
+              <dt>Effort</dt><dd>You: {plan.effort.you} {plan.effort.you === 1 ? "step" : "steps"}. Agent: {plan.effort.agent} {plan.effort.agent === 1 ? "step" : "steps"}.</dd>
+              <dt>Hands-on time</dt><dd>{plan.effort.time} <span className="who plain">estimate</span></dd>
+            </>
+          ) : (
+            <><dt>Effort</dt><dd>Incomplete guide: time not estimated</dd></>
+          )}
           <dt>Approval wait</dt><dd>{plan.wait.text} <Src url={plan.wait.url}>Source</Src></dd>
         </dl>
         {v.gates.map((g, n) => (

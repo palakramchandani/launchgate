@@ -18,6 +18,11 @@ const everyone = { audiences: [] as Audience[], access: [] as Access[] };
 const fact = (url: string, quote: string, text: string): Fact => ({ text, evidence: { url, quote }, appliesTo: everyone });
 const step = (title: string, actor: Step["actor"], doneWhen: string, f: Fact): Step => ({ ...f, title, actor, doneWhen });
 const googleRestricted = "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification";
+const googleWeb = "https://developers.google.com/identity/protocols/oauth2/web-server";
+const googleProfile = "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile";
+const googleConsent = "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen";
+const sensitive = { audiences: ["public"] as Audience[], access: ["read_sensitive", "write"] as Access[] };
+const later = (url: string, quote: string, text: string): Fact => ({ text, evidence: { url, quote }, appliesTo: sensitive });
 
 // Official pages that search tends to miss, and the facts on them that change the answer.
 export const PINNED: Record<string, Pin> = {
@@ -83,6 +88,28 @@ export const PINNED: Record<string, Pin> = {
       googleRestricted,
       "https://support.google.com/cloud/answer/13465431",
       "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      googleWeb,
+      googleProfile,
+    ],
+    steps: [
+      step("Register the app in a Google Cloud project", "human", "The API your app calls shows as enabled in your project.",
+        fact(googleWeb, "Any application that calls Google APIs needs to enable those APIs in the API Console.", "Your app needs the APIs it calls enabled in the Google API Console.")),
+      step("Configure Consent Screen", "human", "Consent screen is configured and saved.",
+        later(googleConsent, "In the Google API Console, go to Menu > APIs & Services > OAuth consent screen.", "Configure the OAuth consent screen in the Google Cloud Console.")),
+      step("Get the client ID and secret", "human", "The client ID and secret are stored safely; the secret is only shown once.",
+        fact(googleWeb, "Click Create Client. Select the Web application application type.", "Click Create Client and select the Web application type.")),
+      step("Set the redirect URI", "human", "The client lists your app's callback URL.",
+        fact(googleWeb, "Applications that use languages and frameworks like PHP, Java, Python, Ruby, and .NET must specify authorized redirect URIs.", "Applications using languages and frameworks like PHP, Java, Python, Ruby and .NET must specify authorized redirect URIs.")),
+      step("Redirect the user to Google", "agent", "Google's consent screen opens and returns to your redirect URI.",
+        fact(googleWeb, "Redirect the user to Google's OAuth 2.0 server to initiate the authentication and authorization process.", "Redirect the user to Google's OAuth 2.0 server to start authentication and authorization.")),
+      step("Exchange the code for tokens", "agent", "The response contains an access token.",
+        fact(googleWeb, "After the web server receives the authorization code, it can exchange the authorization code for an access token.", "Exchange the authorization code for an access token.")),
+      step("Test with a real API call", "agent", "The call returns your Gmail address.",
+        fact(googleProfile, "Gets the current user's Gmail profile. HTTP request GET https://gmail.googleapis.com/gmail/v1/users/{userId}/profile", "Call GET https://gmail.googleapis.com/gmail/v1/users/{userId}/profile to get the current user's Gmail profile.")),
+      step("Verify Domain", "human", "Site ownership is verified in Search Console.",
+        later("https://support.google.com/cloud/answer/7454865?hl=en", "Verify your website ownership through Search Console by using an account that is a Project Owner or a Project Editor on your OAuth project.", "Verify website ownership via Google Search Console.")),
+      step("Submit for Verification", "human", "Verification request is submitted and approved by Google.",
+        later(googleConsent, "For OAuth verification, you must submit a demo video demonstrating the journey or flow that explains the use of the requested scopes or data to users.", "Submit the app for verification, including a demo video if required.")),
     ],
     // Another Google product with its own rules.
     skip: /developers\.google\.com\/health\//,

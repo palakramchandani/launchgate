@@ -59,6 +59,10 @@ type Facts = {
 
 export function difficulty(f: Facts): Difficulty {
   const cant = (reason: string) => ({ label: "Can't tell yet", reason });
+  const sourced = f.steps.filter((s) => s.label === "sourced").length;
+  // A recorded real attempt settles your own use, unless a gate was found.
+  if (f.who === "me" && f.tested && !f.gates.length)
+    return { label: "Straightforward to start", reason: `Your own use, and no gate found. A real API call passed in our test. ${sourced} of ${f.steps.length} steps are confirmed by ${f.app}'s docs.` };
   if (!f.docsFound) return cant(`We did not read an official sign-in page for ${f.app}.`);
   const named = f.gates.map((g) => (g.when ? `${g.name.toLowerCase()} (when ${g.when})` : g.name.toLowerCase())).join(", ");
   if (f.gates.some((g) => g.name === "Provider review"))
@@ -71,13 +75,11 @@ export function difficulty(f: Facts): Difficulty {
         ? "A provider page rules out review, but no launch to customers was tested."
         : "We found no approval gate for customers, which does not show there is none.",
     };
-  const passed = f.tested ? " A real API call passed in our test." : "";
   // "Official steps" means at least one step shown here is quoted from the provider.
-  const sourced = f.steps.filter((s) => s.label === "sourced").length;
-  if (!sourced) return cant(`No setup step for your own use could be confirmed against ${f.app}'s docs.${passed}`);
+  if (!sourced) return cant(`No setup step for your own use could be confirmed against ${f.app}'s docs.`);
   return {
     label: "Straightforward to start",
-    reason: `Your own use, and no gate found. ${sourced} of ${f.steps.length} steps are confirmed by ${f.app}'s docs.${passed}`,
+    reason: `Your own use, and no gate found. ${sourced} of ${f.steps.length} steps are confirmed by ${f.app}'s docs.`,
   };
 }
 
@@ -86,6 +88,13 @@ export const span = ([low, high]: [number, number]) => `${minutes(low)} to ${min
 
 export const total = (steps: PlanInput[]) =>
   steps.reduce<[number, number]>(([low, high], s) => [low + MINUTES[kindOf(s)][0], high + MINUTES[kindOf(s)][1]], [0, 0]);
+
+/** Step counts and a total would read as the whole job, so a guide with a missing stage gets neither. */
+export function effort(steps: PlanInput[]) {
+  if (missingStages(steps).length) return null;
+  const agent = steps.filter(isCode).length;
+  return { you: steps.length - agent, agent, time: span(total(steps)) };
+}
 
 export function approvalWait(app: string, who: Who, gates: number, published: { text: string; url: string | null; label: string } | null) {
   if (published?.label === "sourced" && published.url) return { text: published.text, url: published.url };

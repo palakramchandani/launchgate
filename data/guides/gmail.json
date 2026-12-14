@@ -165,6 +165,21 @@
   },
   "steps": [
     {
+      "text": "Your app needs the APIs it calls enabled in the Google API Console.",
+      "evidence": {
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "quote": "Any application that calls Google APIs needs to enable those APIs in the API Console."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Register the app in a Google Cloud project",
+      "actor": "human",
+      "doneWhen": "The API your app calls shows as enabled in your project.",
+      "label": "sourced"
+    },
+    {
       "text": "Configure the OAuth consent screen in the Google Cloud Console.",
       "evidence": {
         "url": "https://developers.google.com/workspace/marketplace/configure-oauth-consent-screen",
@@ -184,6 +199,81 @@
       "doneWhen": "Consent screen is configured and saved.",
       "label": "unverified",
       "why": "quote_not_on_page"
+    },
+    {
+      "text": "Click Create Client and select the Web application type.",
+      "evidence": {
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "quote": "Click Create Client. Select the Web application application type."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Get the client ID and secret",
+      "actor": "human",
+      "doneWhen": "The client ID and secret are stored safely; the secret is only shown once.",
+      "label": "sourced"
+    },
+    {
+      "text": "Applications using languages and frameworks like PHP, Java, Python, Ruby and .NET must specify authorized redirect URIs.",
+      "evidence": {
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "quote": "Applications that use languages and frameworks like PHP, Java, Python, Ruby, and .NET must specify authorized redirect URIs."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Set the redirect URI",
+      "actor": "human",
+      "doneWhen": "The client lists your app's callback URL.",
+      "label": "sourced"
+    },
+    {
+      "text": "Redirect the user to Google's OAuth 2.0 server to start authentication and authorization.",
+      "evidence": {
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "quote": "Redirect the user to Google's OAuth 2.0 server to initiate the authentication and authorization process."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Redirect the user to Google",
+      "actor": "agent",
+      "doneWhen": "Google's consent screen opens and returns to your redirect URI.",
+      "label": "sourced"
+    },
+    {
+      "text": "Exchange the authorization code for an access token.",
+      "evidence": {
+        "url": "https://developers.google.com/identity/protocols/oauth2/web-server",
+        "quote": "After the web server receives the authorization code, it can exchange the authorization code for an access token."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Exchange the code for tokens",
+      "actor": "agent",
+      "doneWhen": "The response contains an access token.",
+      "label": "sourced"
+    },
+    {
+      "text": "Call GET https://gmail.googleapis.com/gmail/v1/users/{userId}/profile to get the current user's Gmail profile.",
+      "evidence": {
+        "url": "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile",
+        "quote": "Gets the current user's Gmail profile. HTTP request GET https://gmail.googleapis.com/gmail/v1/users/{userId}/profile"
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "title": "Test with a real API call",
+      "actor": "agent",
+      "doneWhen": "The call returns your Gmail address.",
+      "label": "sourced"
     },
     {
       "text": "Verify website ownership via Google Search Console.",
@@ -323,14 +413,16 @@
     "https://knowledge.workspace.google.com/marketplace/marketplace-app-installation-messages",
     "https://support.google.com/admob/thread/475942800/app-review-and-account-approval-processes-take-weeks-and-are-rejected-even-though-i-m-compliant",
     "https://developers.google.com/workspace/marketplace/about-app-review",
-    "https://median.co/blog/google-play-review-times-what-to-expect-and-how-to-streamline-approval"
+    "https://median.co/blog/google-play-review-times-what-to-expect-and-how-to-streamline-approval",
+    "https://developers.google.com/identity/protocols/oauth2/web-server",
+    "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users/getProfile"
   ],
   "stats": {
     "pages": 20,
-    "claims": 15,
+    "claims": 21,
     "quoted": 13,
     "onPage": 12,
-    "sourced": 9,
+    "sourced": 15,
     "community": 0,
     "unverified": 6
   },
