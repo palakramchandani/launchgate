@@ -4,7 +4,7 @@ import { readAttempt } from "../src/deps.ts";
 import { slugify } from "../src/generate.ts";
 import { allGuides } from "../src/library.ts";
 import { storeFromEnv } from "../src/store.ts";
-import { answer, DEFAULT_SITUATION } from "../src/words.ts";
+import { launch } from "../src/words.ts";
 
 export const dynamic = "force-dynamic";
 
@@ -20,8 +20,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   );
   const missing = apps.filter((a) => !made.has(slugify(a)) && a.toLowerCase().includes(want));
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10">
-      <h1 className="text-3xl font-bold">Launchgate</h1>
+    <main>
+      <h1 >Launchgate</h1>
       <p className="mt-2 text-neutral-600">What stands between you and a live OAuth app: gates, approval and time, with sources.</p>
       <p className="mt-3">
         <a className="mr-4 text-blue-700 underline" href="/generate">Generate a guide for any app</a>
@@ -33,12 +33,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       </form>
       <ul className="mt-6 space-y-2">
         {cards.map(({ guide, tested }) => (
-          <li key={guide.slug} className="rounded border border-neutral-300 p-3">
+          <li key={guide.slug} className="card">
             <a className="font-semibold text-blue-700 underline" href={`/guides/${guide.slug}`}>{guide.app}</a>
             <span className="ml-2 text-sm text-neutral-500">{reviewed.includes(guide.slug as never) ? "Reviewed" : "Agent-generated"}{tested ? ", setup tested" : ""}</span>
-            <p>{answer(guide, DEFAULT_SITUATION).title}</p>
-            {!!answer(guide, DEFAULT_SITUATION).more.length && <p className="text-sm">More gates when {answer(guide, DEFAULT_SITUATION).more.join(" or ")}.</p>}
-            <p className="text-sm text-neutral-500">For customers reading data. Last checked {guide.checkedOn}.</p>
+            <p>{launch(guide, "others", "read", !!tested).title}</p>
+            {!!launch(guide, "others", "read", !!tested).more.length && <p className="note">More gates when {launch(guide, "others", "read", !!tested).more.join(" or ")}.</p>}
+            <p className="note">For other people, reading data. Last checked {guide.checkedOn}.</p>
           </li>
         ))}
       </ul>

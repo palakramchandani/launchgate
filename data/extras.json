@@ -1,0 +1,17 @@
+{
+  "github": {
+    "formUrl": "https://github.com/settings/applications/new",
+    "values": [["Name", "My test app"], ["Homepage", "http://localhost:3000"], ["Callback", "http://localhost:3000/callback"]],
+    "test": "Use scope read:user and call GET https://api.github.com/user."
+  },
+  "notion": {
+    "formUrl": "https://www.notion.so/profile/integrations",
+    "values": [["Method", "OAuth (not API token)"], ["Callback", "http://localhost:3000/callback"]],
+    "test": "Call GET https://api.notion.com/v1/users/me."
+  },
+  "gmail": {
+    "formUrl": "https://console.cloud.google.com/auth/clients",
+    "values": [["Type", "Web application"], ["Callback", "http://localhost:3000/callback"]],
+    "test": "Use scope https://www.googleapis.com/auth/gmail.metadata, which Google treats as restricted, and call GET https://gmail.googleapis.com/gmail/v1/users/me/profile."
+  }
+}

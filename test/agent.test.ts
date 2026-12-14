@@ -14,7 +14,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AuditView } from "../app/audit/AuditView.tsx";
 import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
-import { answer } from "../src/words.ts";
+import { answer, launch } from "../src/words.ts";
 import { findGuide } from "../src/library.ts";
 import { toMarkdown } from "../src/markdown.ts";
 import { serveGeneration, type Event } from "../src/serve.ts";
@@ -529,3 +529,18 @@ test("a provider that wants a form-encoded token request gets one", async () => 
   assert.equal(new URLSearchParams(sent.body).get("grant_type"), "authorization_code");
 });
 
+
+test("the first answer says today only for your own use after a real test", async () => {
+  const g = await generate("Example", deps([llm(false)]));
+  assert.equal(launch(g, "me", "read", true).title, "You can do this today");
+  assert.notEqual(launch(g, "me", "read", false).title, "You can do this today");
+  const others = launch(g, "others", "read", true);
+  assert.equal(others.good, false);
+  assert.match(others.title, /Approval is unconfirmed/);
+  assert.ok(others.question);
+});
+
+test("a review gate is never shown as ready for other people", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  assert.match(launch(g, "others", "read_sensitive", true).title, /has to review your app before others/);
+});

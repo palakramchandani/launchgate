@@ -17,9 +17,9 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
   const name = (slug: string) => guides.find((g) => g.slug === slug)?.app ?? slug;
   const checked = checks.filter((c) => c.result).length;
   return (
-    <main className="mx-auto max-w-3xl px-5 py-10 leading-relaxed">
+    <main>
       <p><a className="text-blue-700 underline" href="/">All guides</a></p>
-      <h1 className="mt-3 text-3xl font-bold">Audit</h1>
+      <h1 className="mt-3">Audit</h1>
       <p className="mt-2 text-neutral-600">What was tried for real, what was wrong, and what nobody has checked yet.</p>
       <p className="mt-4 rounded border border-amber-400 bg-amber-50 p-3">
         <strong>No provider approval was tested.</strong> No app was submitted for review, verification or a marketplace listing. Each test
@@ -40,7 +40,7 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
       {tested.map((g) => {
         const a = attempts[g.slug];
         return (
-          <section key={g.slug} id={`test-${g.slug}`} className="mt-6 rounded border border-neutral-300 p-4">
+          <section key={g.slug} id={`test-${g.slug}`} className="card">
             <h3 className="font-semibold">{g.app}, {a.date}{a.startedAt ? `, started ${a.startedAt}` : ""}</h3>
             <ul className="mt-2 list-disc pl-5">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul>
             <p className="mt-3 font-medium">Done</p>
@@ -60,7 +60,7 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
       <p className="text-sm text-neutral-600">Wrong or missing claims the agent produced, found while building. The fixes were made by the builder.</p>
       <ul className="mt-3 space-y-4">
         {corrections.map((c) => (
-          <li key={c.id} className="rounded border border-neutral-300 p-4">
+          <li key={c.id} className="card">
             <p className="font-semibold">{name(c.app)}: {c.topic} <span className="font-normal text-neutral-500">({c.result}{c.handChecked ? ", checked by hand" : ""})</span></p>
             <p className="mt-1"><span className="font-medium">Agent said:</span> {c.agentSaid}</p>
             <p><span className="font-medium">Source showed:</span> {c.sourceShowed} {c.source && <Link url={c.source.url} />}</p>

@@ -36,3 +36,29 @@ export function answer(guide: Guide, s: Situation) {
     production: time(guide.timeToProduction),
   };
 }
+
+export type Who = "me" | "others";
+export const UNCONFIRMED_QUESTION = "Can people outside our organisation use a new OAuth app without review or a marketplace listing?";
+
+/** The first thing a developer reads. "Other people" means both customers and the public. */
+export function launch(guide: Guide, who: Who, access: Access, tested: boolean) {
+  const answers = (who === "me" ? (["team"] as const) : (["customers", "public"] as const)).map((audience) => answer(guide, { audience, access }));
+  const union = (pick: (a: (typeof answers)[number]) => string[]) => [...new Set(answers.flatMap(pick))];
+  const gates = union((a) => a.gates);
+  const open = union((a) => a.open);
+  const ours = who === "me" && tested;
+  const first = answers[0].first;
+  const production = answers.map((a) => a.production).find((t) => t !== NOT_PUBLISHED) ?? NOT_PUBLISHED;
+  const base = { gates, open, more: union((a) => a.more), first, production, question: null as string | null };
+
+  if (answers[0].tier === "no-oauth") return { ...base, good: false, title: `${guide.app} does not offer OAuth` };
+  if (gates.includes(GATE_NAMES.sales_call)) return { ...base, good: false, title: `You need to talk to ${guide.app} first` };
+  if (gates.includes(GATE_NAMES.provider_review))
+    return { ...base, good: false, title: who === "me" ? `${guide.app} has to review your app, even for your own use` : `${guide.app} has to review your app before others can use it` };
+  if (gates.length) return { ...base, good: false, title: `Clear this first: ${gates.join(", ").toLowerCase()}` };
+  if (ours) return { ...base, good: true, title: "You can do this today" };
+  if (who === "me") return { ...base, good: false, title: "No approval found for your own use" };
+  if (open.includes(GATE_NAMES.provider_review))
+    return { ...base, good: false, title: tested ? "You can build it today. Approval is unconfirmed." : "Approval is unconfirmed", question: UNCONFIRMED_QUESTION };
+  return { ...base, good: false, title: "No approval found in the pages we read", question: UNCONFIRMED_QUESTION };
+}

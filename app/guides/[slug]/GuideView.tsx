@@ -1,155 +1,138 @@
-import type { ReactNode } from "react";
-import type { Attempt, Claim, Guide } from "../../../src/schema.ts";
+import extras from "../../../data/extras.json";
 import { toMarkdown } from "../../../src/markdown.ts";
 import { PINNED } from "../../../src/pinned.ts";
-import { ACCESS, AUDIENCES } from "../../../src/schema.ts";
-import type { Situation } from "../../../src/verdict.ts";
+import { ACCESS, type Attempt, type Claim, type Guide } from "../../../src/schema.ts";
 import { host } from "../../../src/verify.ts";
-import { answer, DATA, DEFAULT_SITUATION, GATE_NAMES, WHO } from "../../../src/words.ts";
+import { DATA, GATE_NAMES, launch, type Who } from "../../../src/words.ts";
+import type { Access } from "../../../src/schema.ts";
 import { CopyButton } from "./CopyButton.tsx";
+import { Steps } from "./Steps.tsx";
 
-const TONE = { community: "bg-amber-100 text-amber-900", unverified: "bg-neutral-100 text-neutral-600" };
-// A linked claim is quoted from that page. Only what is not confirmed gets a label.
-const Badge = ({ label }: { label: Claim["label"] }) =>
-  label === "sourced" || label === "tested" ? null : (
-    <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONE[label]}`}>
-      {label === "community" ? "Not from the provider" : "Unconfirmed"}
-    </span>
-  );
+type Extra = { formUrl: string; values: string[][]; test: string };
 
-function Source({ claim }: { claim: Claim }) {
-  // Only http(s) addresses become links.
-  if (!claim.evidence || !host(claim.evidence.url)) return null;
-  return (
-    <a className="ml-1 text-sm text-blue-700 underline" href={claim.evidence.url} target="_blank" rel="noreferrer" title={claim.evidence.quote}>
-      {host(claim.evidence.url)}
-    </a>
-  );
-}
+// Only a checked claim gets a link, and only http(s) addresses become links.
+const linkOf = (c: Claim) => (c.label !== "unverified" && c.evidence && host(c.evidence.url) ? c.evidence.url : null);
 
 function Line({ claim }: { claim: Claim }) {
-  // A link or a scope beside an unverified claim would read as support for it.
-  const checked = claim.label !== "unverified";
-  const { audiences, access } = checked ? claim.appliesTo : { audiences: [], access: [] };
-  const scope = [audiences.length && `for ${audiences.map((a) => WHO[a]).join(", ")}`, access.length && `when ${access.map((a) => DATA[a]).join(", ")}`]
-    .filter(Boolean)
-    .join(", ");
+  const url = linkOf(claim);
   return (
     <>
-      <Badge label={claim.label} />
-      {claim.text}
-      {scope && <span className="text-sm text-neutral-500"> Applies {scope}.</span>}
-      {checked && <Source claim={claim} />}
-      {claim.ask && <span className="mt-1 block text-sm text-neutral-600">{claim.ask}</span>}
+      {claim.label === "community" && <span className="who">Not from the provider</span>}
+      {claim.label === "unverified" && <span className="who">Unconfirmed</span>} {claim.text}{" "}
+      {url && <a className="src" href={url} target="_blank" rel="noreferrer" title={claim.evidence!.quote}>{host(url)} ↗</a>}
     </>
   );
 }
 
-const Section = ({ title, children }: { title: string; children: ReactNode }) => (
-  <section className="mt-8">
-    <h2 className="mb-3 text-lg font-semibold">{title}</h2>
-    {children}
-  </section>
-);
+const agentPrompt = (guide: Guide, test: string) =>
+  `Write and run a local script that tests OAuth with ${guide.app}. Listen on http://localhost:3000/callback. Print the authorize link with a random state. On callback, check the state, exchange the code using the client ID and secret in .env, make one read-only API call and print pass or fail. Never print or save secrets or tokens. Handle expiring tokens and refresh. Use ${guide.app}'s official documentation for addresses and scopes. ${test}`.trim();
 
-// Toggles are plain links, so each situation has its own address and no model is called.
-function Answer({ guide, situation }: { guide: Guide; situation: Situation }) {
-  const a = answer(guide, situation);
-  const choice = (name: string, on: boolean, next: Situation) => (
-    <a key={name} href={`/guides/${guide.slug}?who=${next.audience}&data=${next.access}`} aria-current={on ? "true" : undefined}
-      className={`mr-2 mb-2 inline-block rounded border px-3 py-1 text-sm ${on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
-      {name}
-    </a>
-  );
+export function GuideView({ guide, attempt, who = "me", access = "read" }: { guide: Guide; attempt: Attempt | null; who?: Who; access?: Access }) {
+  const tested = !!attempt?.liveCheckPassed;
+  const a = launch(guide, who, access, tested);
+  const extra = (extras as Record<string, Extra>)[guide.slug];
+  const to = (w: Who, d: Access) => `/guides/${guide.slug}?who=${w}&data=${d}`;
+  const dated = guide.gotchas.find((c) => c.label === "sourced" && /\b(from|starting|as of) [A-Z]?\w+ \d{1,2},? \d{4}/i.test(c.text));
+  const composio = guide.composio.toolkit ? `https://composio.dev/auth/${encodeURIComponent(guide.composio.toolkit)}` : null;
+
   return (
-    <section className="mt-6">
-      <p className="text-sm font-medium">Who will use it?</p>
-      <div>{AUDIENCES.map((w) => choice(WHO[w], w === situation.audience, { ...situation, audience: w }))}</div>
-      <p className="text-sm font-medium">What will it do?</p>
-      <div>{ACCESS.map((d) => choice(DATA[d], d === situation.access, { ...situation, access: d }))}</div>
-      <div className="mt-2 rounded border border-neutral-300 p-4">
-        <h2 className="text-xl font-semibold">{a.title}</h2>
-        <p className="mt-1">Gates: {a.gates.join(", ") || "none found"}</p>
-        {!!a.more.length && <p className="font-medium">More gates apply when {a.more.join(" or ")}.</p>}
-        <p>First connection: {a.first}</p>
-        <p>Production: {a.production}</p>
-        {!!a.open.length && <p className="mt-1 text-sm text-neutral-600">Not settled: {a.open.join(", ")}</p>}
+    <main>
+      <p><a className="src" href="/">All guides</a></p>
+      <h1>Connect your app to {guide.app}</h1>
+      <p className="sub">What you need to do, how long it takes, and what could stop you.</p>
+      <p className="note">Agent-generated, checked {guide.checkedOn}.{PINNED[guide.slug] && " Some official pages and statements here were chosen by hand."}</p>
+
+      <p className="q">Who will connect their {guide.app} account?</p>
+      <div className="seg">
+        <a href={to("me", access)} aria-current={who === "me" ? "true" : undefined}>Just me</a>
+        <a href={to("others", access)} aria-current={who === "others" ? "true" : undefined}>Other people too</a>
       </div>
-    </section>
-  );
-}
+      <p className="q">What will your app do?</p>
+      <div className="seg">
+        {ACCESS.map((d) => <a key={d} href={to(who, d)} aria-current={d === access ? "true" : undefined}>{DATA[d]}</a>)}
+      </div>
 
-export function GuideView({ guide, attempt, situation = DEFAULT_SITUATION }: { guide: Guide; attempt: Attempt | null; situation?: Situation }) {
-  return (
-    <main className="mx-auto max-w-3xl px-5 py-10 leading-relaxed">
-      <p><a className="text-blue-700 underline" href="/">All guides</a></p>
-      <h1 className="mt-3 text-3xl font-bold">{guide.app}</h1>
-      <p className="mt-1 mb-2 text-sm text-neutral-500">Agent-generated, checked {guide.checkedOn}</p>
-      <CopyButton label="Copy as Markdown" text={toMarkdown(guide, situation)} />
-      {PINNED[guide.slug] && <p className="mt-2 text-sm text-neutral-600">Some official pages and statements in this guide were chosen by hand, then checked against the page.</p>}
-      <p className="mt-2 text-sm text-neutral-600">A linked statement is quoted from that page. Everything else is marked.</p>
-      <Answer guide={guide} situation={situation} />
+      <div className={a.good ? "ans" : "ans amber"}>
+        <h2>{a.title}</h2>
+        <p><b>{guide.steps.length} steps.</b>{a.gates.length ? ` Gates: ${a.gates.join(", ")}.` : " No approval came up for this choice."}</p>
+        <p className="note">First connection: {a.first}</p>
+        {who === "others" && <p className="note">Production: {a.production}</p>}
+        {!!a.more.length && <p className="note"><b>More gates apply when {a.more.join(" or ")}.</b></p>}
+        {tested && (
+          <p className="note">
+            We did a setup ourselves on {attempt!.date} and a real API call passed. <a className="src" href={`/audit#test-${guide.slug}`}>See the test</a>
+          </p>
+        )}
+        {a.question && (
+          <>
+            <p className="note">Ask {guide.app} before you set a launch date:</p>
+            <div className="copy"><span>{a.question}</span><CopyButton label="Copy" text={a.question} /></div>
+          </>
+        )}
+      </div>
 
-      {attempt?.liveCheckPassed && (
-        <p className="mt-2 text-sm">We set this up ourselves and a real API call passed. <a className="text-blue-700 underline" href={`/audit#test-${guide.slug}`}>See the test</a></p>
+      {dated && <p className="warn"><Line claim={dated} /></p>}
+
+      {extra && (
+        <div className="card">
+          <b>What we typed in {guide.app}&apos;s form</b>
+          {extra.values.map(([k, v]) => (
+            <div key={k} className="copy"><small>{k}</small><span>{v}</span><CopyButton label="Copy" text={v} /></div>
+          ))}
+          <a className="btn" href={extra.formUrl} target="_blank" rel="noreferrer">Open the form ↗</a>
+        </div>
       )}
 
-      <Section title="Time">
-        <p className="font-medium">To first connection</p>
-        <p className="mb-3"><Line claim={guide.timeToFirstConnection} /></p>
-        <p className="font-medium">To production</p>
-        <p><Line claim={guide.timeToProduction} /></p>
-      </Section>
+      <div style={{ marginTop: 22 }}>
+        <Steps
+          prompt={agentPrompt(guide, extra?.test ?? "")}
+          steps={guide.steps.map((s) => ({ title: s.title, actor: s.actor, text: s.text, doneWhen: s.doneWhen, label: s.label, url: linkOf(s) }))}
+        />
+      </div>
 
-      <Section title="Gate check">
-        <ul className="space-y-2">
+      <div className="card">
+        <b>Gate check</b>
+        <ul>
           {guide.gates.map((g) => (
             <li key={g.kind}>
-              <span className="font-medium">{GATE_NAMES[g.kind]}: {g.status === "not_found" ? "not found" : g.status}</span>
-              <div><Line claim={g.claim} /></div>
+              <b>{GATE_NAMES[g.kind]}: {g.status === "not_found" ? "not found" : g.status}</b>
+              {g.claim.label !== "unverified" && <div><Line claim={g.claim} /></div>}
             </li>
           ))}
         </ul>
-      </Section>
-
-      <Section title="Steps">
-        <ol className="list-decimal space-y-3 pl-5">
-          {guide.steps.map((s) => (
-            <li key={s.title}>
-              <span className="font-medium">{s.title}</span>{" "}
-              <span className="text-sm text-neutral-500">({s.actor === "human" ? "you" : "agent"})</span>
-              <div><Line claim={s} /></div>
-              <p className="text-sm text-neutral-600">Done when: {s.doneWhen}</p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+        {guide.timeToProduction.ask && <p className="note">{guide.timeToProduction.ask}</p>}
+      </div>
 
       {!!guide.gotchas.length && (
-        <Section title="Watch out for">
-          <ul className="space-y-2">{guide.gotchas.map((c) => <li key={c.text}><Line claim={c} /></li>)}</ul>
-        </Section>
+        <details className="card"><summary>Watch out for</summary><ul>{guide.gotchas.map((c, i) => <li key={i}><Line claim={c} /></li>)}</ul></details>
       )}
       {!!guide.blockers.length && (
-        <Section title="If you get blocked">
-          <ul className="space-y-2">
-            {guide.blockers.map((b) => (
-              <li key={b.problem}><span className="font-medium">{b.problem}</span><div><Line claim={b.whatToDo} /></div></li>
-            ))}
-          </ul>
-        </Section>
+        <details className="card">
+          <summary>Something not working?</summary>
+          <ul>{guide.blockers.map((b, i) => <li key={i}><b>{b.problem}</b> <Line claim={b.whatToDo} /></li>)}</ul>
+        </details>
       )}
       {!!guide.milestones.length && (
-        <Section title="Optional: marketplace listing">
-          <ul className="space-y-2">{guide.milestones.map((c) => <li key={c.text}><Line claim={c} /></li>)}</ul>
-        </Section>
+        <details className="card"><summary>Optional: marketplace listing</summary><ul>{guide.milestones.map((c, i) => <li key={i}><Line claim={c} /></li>)}</ul></details>
       )}
-
-      <Section title="Composio">
+      <details className="card">
+        <summary>Skip your own app for now?</summary>
         <p>
-          {guide.composio.status === "managed" ? "Composio offers a managed app for this provider." : guide.composio.status === "not_managed" ? "Composio has no managed app for this provider." : "We could not tell whether Composio has a managed app."}
+          {guide.composio.status === "managed" ? "Composio has a managed app for this provider, so you can try it before registering your own. You still need your own to show your app's name to users and to control its scopes."
+            : guide.composio.status === "not_managed" ? "Composio has no managed app for this provider, so you need your own."
+            : "We could not tell whether Composio has a managed app for this provider."}
+          {composio && <> <a className="src" href={composio} target="_blank" rel="noreferrer">Composio&apos;s setup page ↗</a></>}
         </p>
-      </Section>
+      </details>
+      <details className="card">
+        <summary>How do we know this?</summary>
+        <ul>
+          <li><b>Tested:</b> {tested ? <a className="src" href={`/audit#test-${guide.slug}`}>one real setup, described on the audit page</a> : "not attempted."}</li>
+          <li><b>From the provider:</b> linked statements are quoted from that page.</li>
+          <li><b>Not settled:</b> {a.open.join(", ") || "nothing"}. No provider approval was tested.</li>
+        </ul>
+      </details>
+      <CopyButton label="Copy as Markdown" text={toMarkdown(guide, { audience: who === "me" ? "team" : "public", access })} />
     </main>
   );
 }
