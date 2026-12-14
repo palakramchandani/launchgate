@@ -37,7 +37,7 @@ const withCustomers = (g: Guide["gates"][number]): Guide["gates"][number] => {
 const aboutTokens = (g: Guide["gates"][number]) => g.kind === "provider_review" && /refresh[ _-]?token/i.test(about(g.claim));
 
 // A price is a cost to know about, not a gate, when the same sentence offers a free way in.
-const freeToo = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "found" && /\bfree\b/i.test(g.claim.evidence?.quote ?? "");
+const freeToo = (g: Guide["gates"][number]) => g.kind === "payment" && g.status === "found" && /\bfree\b|\(paid\)/i.test(g.claim.evidence?.quote ?? "");
 
 /** Rules that need no model, so they can also be re-applied to a saved guide. */
 export function finalize(guide: Guide): Guide {

@@ -568,7 +568,7 @@ test("a company suffix is dropped and its own domain is picked without the model
 test("a sign-in that is not OAuth 2.0 is flagged", async () => {
   const g = await generate("5paisa Capital", paisa(vendorLogin));
   assert.ok(g.flow!.terms.includes("VendorKey"));
-  assert.match(flowWarning(g.flow!), /not look like standard OAuth 2\.0/);
+  assert.match(flowWarning(g.flow!), /shows no authorization code/);
   const standard = await generate("5paisa Capital", paisa("OAuth: send client_id and redirect_uri, then exchange the authorization code for an access token."));
   assert.equal(standard.flow, null);
 });

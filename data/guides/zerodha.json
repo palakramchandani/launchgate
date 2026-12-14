@@ -25,18 +25,15 @@
   "gates": [
     {
       "kind": "payment",
-      "status": "found",
+      "status": "unknown",
       "claim": {
-        "text": "The paid API plan costs ₹500 per month per API key.",
-        "evidence": {
-          "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
-          "quote": "Kite Connect (Paid) API: You get all Personal API features plus access to live market data and historical data at no additional cost. This plan costs ₹500 per month per API key."
-        },
+        "text": "No page we read settles this.",
+        "evidence": null,
         "appliesTo": {
           "audiences": [],
           "access": []
         },
-        "label": "sourced"
+        "label": "unverified"
       }
     },
     {
@@ -215,6 +212,18 @@
   ],
   "gotchas": [
     {
+      "text": "The paid API plan costs ₹500 per month per API key.",
+      "evidence": {
+        "url": "https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/how-do-i-sign-up-for-kite-connect",
+        "quote": "Kite Connect (Paid) API: You get all Personal API features plus access to live market data and historical data at no additional cost. This plan costs ₹500 per month per API key."
+      },
+      "appliesTo": {
+        "audiences": [],
+        "access": []
+      },
+      "label": "sourced"
+    },
+    {
       "text": "Access tokens expire daily at 6 AM.",
       "evidence": {
         "url": "https://kite.trade/docs/connect/v3/user",
@@ -286,12 +295,12 @@
   ],
   "stats": {
     "pages": 21,
-    "claims": 16,
+    "claims": 17,
     "quoted": 13,
     "onPage": 13,
     "sourced": 10,
     "community": 0,
-    "unverified": 6
+    "unverified": 7
   },
   "model": "gemini-3.1-flash-lite",
   "liveChecks": [
