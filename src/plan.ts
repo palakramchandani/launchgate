@@ -87,11 +87,16 @@ export const span = ([low, high]: [number, number]) => `${minutes(low)} to ${min
 export const total = (steps: PlanInput[]) =>
   steps.reduce<[number, number]>(([low, high], s) => [low + MINUTES[kindOf(s)][0], high + MINUTES[kindOf(s)][1]], [0, 0]);
 
+/** A range reaching past 90 minutes is given in hours, to the nearest half. */
+export function about([low, high]: [number, number]) {
+  const hours = (n: number) => Math.round(n / 30) / 2;
+  return high > 90 ? `${hours(low)}–${hours(high)} hours` : `${low}–${high} minutes`;
+}
+
 /** A total would read as the whole job, so a guide with a missing stage gets none. */
 export function handsOn(steps: PlanInput[]) {
   if (missingStages(steps).length) return null;
-  const [low, high] = total(steps);
-  return `${low}–${high} minutes`;
+  return about(total(steps));
 }
 
 /** Shown only when there is something to say: a published figure, or a review with no figure. */

@@ -169,6 +169,12 @@ export function Wizard({ view, initialWho }: { view: View; initialWho: Who }) {
         <h2 className="verdict">{plan.difficulty.label}</h2>
         <p className="mut">{plan.difficulty.reason}</p>
         {view.flow && <div className="tip"><b>Not standard OAuth 2.0.</b> {view.flow.text} <Src url={view.flow.url}>Source</Src></div>}
+        {who === "others" && !!v.gates.length && (
+          <>
+            <h3 className="block">Before customers can use it</h3>
+            {plan.reviewLast && <p className="mut">You can build and test first. The last steps below cover this.</p>}
+          </>
+        )}
         {v.gates.map((g, n) => (
           <div key={n} className="tip"><b>{g.name}.</b> <Mark label={g.label} /> {g.text}{g.when && ` Applies when ${g.when}.`} <Src url={g.url}>Source</Src></div>
         ))}

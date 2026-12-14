@@ -1,7 +1,7 @@
 import extras from "../data/extras.json";
 import { flowWarning, hasDocs } from "./discover.ts";
 import { toMarkdown } from "./markdown.ts";
-import { approvalWait, difficulty, handsOn, isCode, kindOf, MINUTES, missingStages, span, stepsFor } from "./plan.ts";
+import { approvalWait, difficulty, handsOn, isCode, isReview, kindOf, MINUTES, missingStages, span, stepsFor } from "./plan.ts";
 import { ACCESS, type Attempt, type Claim, type Guide } from "./schema.ts";
 import { host, isOfficial } from "./verify.ts";
 import { DATA, GATE_NAMES, launch, type Who } from "./words.ts";
@@ -51,6 +51,8 @@ export function guideView(guide: Guide, attempt: Attempt | null) {
       // Your own use only has a wait if a gate applies to it.
       wait: approvalWait(guide.app, gates.some((g) => g.name === GATE_NAMES.provider_review), applies && (who === "others" || gates.length) && time.label !== "unverified" ? line(time) : null),
       missing: missingStages(shown),
+      // Only said when the list really ends with the review or verification steps.
+      reviewLast: !!shown.length && isReview(shown[shown.length - 1]),
     };
     return { gates, steps: shown, plan };
   };

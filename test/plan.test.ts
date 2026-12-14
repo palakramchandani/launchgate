@@ -7,7 +7,7 @@ import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
 import checks from "../data/checks.json";
 import { finalize } from "../src/finalize.ts";
 import { fileGuide } from "../src/library.ts";
-import { approvalWait, difficulty, kindOf, missingStages, span, total, type PlanInput } from "../src/plan.ts";
+import { about, approvalWait, difficulty, kindOf, missingStages, span, total, type PlanInput } from "../src/plan.ts";
 import { guideView } from "../src/view.ts";
 
 const step = (title: string, extra: Partial<PlanInput> = {}): PlanInput => ({ title, text: "", actor: "human", label: "sourced", ...extra });
@@ -102,4 +102,21 @@ test("the AI pre-check is shown apart from a person's check", () => {
   const text = audit.replaceAll("<!-- -->", "");
   assert.match(text, /26 supported, 3 overstated, 1 not found/);
   assert.match(text, /checked by a person: 0 of 30/);
+});
+
+test("a range past 90 minutes is shown in half hours", () => {
+  assert.equal(about([22, 58]), "22–58 minutes");
+  assert.equal(about([40, 90]), "40–90 minutes");
+  assert.equal(about([108, 381]), "2–6.5 hours");
+});
+
+test("customers are told what comes before launch, and the line needs a closing review step", async () => {
+  const page = async (slug: string, who: "me" | "others") => renderToStaticMarkup(createElement(GuideView, { guide: (await fileGuide(slug))!, attempt: null, who }));
+  const gmail = await page("gmail", "others");
+  assert.match(gmail, /Before customers can use it/);
+  assert.match(gmail, /You can build and test first/);
+  assert.ok(!(await page("gmail", "me")).includes("Before customers"));
+  const asana = await page("asana", "others");
+  assert.match(asana, /Before customers can use it/);
+  assert.ok(!asana.includes("You can build and test first"));
 });
