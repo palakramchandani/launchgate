@@ -6,7 +6,7 @@ import { finalize } from "./finalize.ts";
 import { PINNED } from "./pinned.ts";
 import type { Composio, Extract, Llm, Page, Search } from "./providers.ts";
 import { checkPrompt, domainPrompt, renderPages, writePrompt } from "./prompts.ts";
-import { type Attempt, type Claim, Draft, type DraftClaim, type GateKind, GATES, type Guide, type Label, type Why } from "./schema.ts";
+import { type Attempt, type Claim, Draft, type DraftClaim, type GateKind, GATES, RULES, type Guide, type Label, type Why } from "./schema.ts";
 import { selectPassages } from "./passages.ts";
 import { bareName, host, isOfficial, isRelated, officialDomains, quoteOnPage, registrable } from "./verify.ts";
 
@@ -297,6 +297,7 @@ export async function generate(input: string, deps: Deps): Promise<Guide> {
     slug,
     app: name,
     docsFound: true,
+    rules: RULES,
     flow,
     checkedOn: deps.today ?? new Date().toISOString().slice(0, 10),
     officialDomains: domains,

@@ -17,7 +17,8 @@ export type ApiFacts = {
   use: Quoted | null;
 };
 
-const clip = (s: string) => s.slice(0, 300).trim();
+// Table rows start with a pipe; what follows is still the page's own text.
+const clip = (s: string) => s.replace(/^[|\s]+/, "").slice(0, 300).trim();
 const unique = (names: string[]) => [...new Map(names.map((n) => [n.toLowerCase(), n])).values()];
 const queryKeys = (url: string) => unique([...url.matchAll(/[?&]([A-Za-z_][\w-]*)=/g)].map((m) => m[1]));
 
@@ -129,7 +130,10 @@ export function extractApiFacts(pages: Page[], domains: string[]): ApiFacts {
     returns,
     expiry: expiries(pages),
     account: account && { ...account, kind: account.quote.match(/\b(demat|trading|brokerage|merchant|business|developer|workspace|admin) account\b/i)![0].toLowerCase() },
-    twoFactor: firstLine(pages, /\b(2-factor|two-factor|2FA|TOTP)\b/i),
+    // A passing mention of TOTP is not a statement about how signing in works.
+    twoFactor:
+      firstLine(pages, /\b(2-factor|two-factor|2FA)\b/i) ??
+      firstLine(pages, /\b(log-?in|sign-?in|authentication)\b[^.]*\b(is based on|requires?|needs?|uses?)\b[^.]*\bT?OTP\b/i),
     keys: firstLine(pages, /(api key|app ?key|client (id|secret)|credentials)[^.]*\b(provided|received|generate|create|register|dashboard)|\b(provided|received|issued)\b[^.]*(api key|api credentials|client (id|secret))|\bkeys? can be (found|find)/i),
     use: firstLine(pages, /access[_ ]?token[^.]*\b(used|use it) to (call|make|access)/i),
   };

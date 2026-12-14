@@ -677,3 +677,18 @@ test("redirect and token steps are the agent's, and there is one test step", asy
   const done = finalize({ ...g, steps: ["Register the app", "Send user to consent screen", "Token exchange", "First API call", "Test with a real API call"].map(step) });
   assert.deepEqual(done.steps.map((s) => [s.title, s.actor]), [["Register the app", "human"], ["Send user to consent screen", "agent"], ["Token exchange", "agent"], ["First API call", "agent"]]);
 });
+
+test("a mention of TOTP is not proof of two-factor sign-in", () => {
+  const page = (text: string) => [{ url: "https://docs.acme.test/token", title: "", text }];
+  assert.equal(extractApiFacts(page("This is the token received after logging in through TOTP or OAUTH."), ["acme.test"]).twoFactor, null);
+  assert.ok(extractApiFacts(page("Login is based on client code, PIN and a real-time TOTP."), ["acme.test"]).twoFactor);
+});
+
+test("a guide saved by older rules is rebuilt", async () => {
+  const m = memoryStore();
+  await serve("Example", m);
+  m.saved[0] = { ...m.saved[0], rules: 1 };
+  let rebuilt = false;
+  await serve("Example", m, () => ((rebuilt = true), deps([llm(true)])));
+  assert.ok(rebuilt);
+});

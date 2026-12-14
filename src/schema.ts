@@ -50,6 +50,9 @@ export type DraftClaim = z.infer<typeof DraftClaim>;
 // sourced  = quote found on an official page AND the checker agrees it supports the claim
 // community = same, but the page is not the provider's
 // unverified = everything else
+// Raise when a change to the reading rules makes a saved guide worth rebuilding.
+export const RULES = 3;
+
 export type Label = "tested" | "sourced" | "community" | "unverified";
 
 export const Attempt = z.object({
@@ -91,6 +94,7 @@ export type Guide = {
   blockers: { problem: string; whatToDo: Claim }[];
   attempt: Attempt | null;
   sources: string[];
+  rules?: number; // which version of the reading rules built it
   docsFound?: boolean; // an official sign-in page was read
   flow?: { standard: false; terms: string[]; url: string } | null; // set when it is not ordinary OAuth 2.0
   liveChecks?: { url: string; ok: boolean; detail: string }[]; // were the relied-on pages live?

@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { hasDocs } from "./discover.ts";
 import { generate, NoDocs, parseInput, slugify, type Deps } from "./generate.ts";
-import { findGuide } from "./library.ts";
+import { fileGuide, findGuide } from "./library.ts";
 import { checkLink, type Get } from "./liveCheck.ts";
-import type { Guide } from "./schema.ts";
+import { type Guide, RULES } from "./schema.ts";
 import type { Store } from "./store.ts";
 
 export type Event = { type: "step"; text: string } | { type: "done"; slug: string } | { type: "error"; text: string };
@@ -46,8 +46,10 @@ export async function serveGeneration(
   let run: number | undefined;
   try {
     const saved = await findGuide(slug, store);
-    // A saved guide without the provider's docs is worth another try.
-    if (saved && hasDocs(saved)) return emit({ type: "done", slug });
+    // A generated guide without the provider's docs, or built by older rules, is worth another try.
+    // Guides committed to the repository are served as they are.
+    const current = saved && hasDocs(saved) && (saved.rules === RULES || (await fileGuide(slug)));
+    if (current) return emit({ type: "done", slug });
     const claimed = await store.claim(slug, ipHash, options.perIp, options.perDay);
     if (claimed.result !== "ok") return emit({ type: "error", text: REFUSED[claimed.result] });
     run = claimed.id;
