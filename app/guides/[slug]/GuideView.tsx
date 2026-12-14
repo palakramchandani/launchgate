@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import type { Attempt, Claim, Guide } from "../../../src/schema.ts";
+import { toMarkdown } from "../../../src/markdown.ts";
+import { PINNED } from "../../../src/pinned.ts";
+import { ACCESS, AUDIENCES } from "../../../src/schema.ts";
+import type { Situation } from "../../../src/verdict.ts";
 import { host } from "../../../src/verify.ts";
+import { answer, DATA, DEFAULT_SITUATION, GATE_NAMES, WHO } from "../../../src/words.ts";
+import { CopyButton } from "./CopyButton.tsx";
 
 const TONE: Record<Claim["label"], string> = {
   tested: "bg-blue-100 text-blue-900",
@@ -8,13 +14,6 @@ const TONE: Record<Claim["label"], string> = {
   community: "bg-amber-100 text-amber-900",
   unverified: "bg-neutral-100 text-neutral-600",
 };
-const GATE_NAMES = {
-  payment: "Payment", sales_call: "Sales call", id_check: "ID check", captcha: "CAPTCHA",
-  provider_review: "Provider review", domain_verification: "Domain verification",
-};
-const WHO = { team: "your own team", customers: "customers", public: "the public" };
-const DATA = { sign_in: "sign-in", read: "reading data", read_sensitive: "reading sensitive data", write: "writing data" };
-
 const Badge = ({ label }: { label: Claim["label"] }) => (
   <span className={`mr-2 inline-block rounded px-1.5 py-0.5 text-xs font-medium ${TONE[label]}`}>
     {label[0].toUpperCase() + label.slice(1)}
@@ -56,6 +55,33 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
+// Toggles are plain links, so each situation has its own address and no model is called.
+function Answer({ guide, situation }: { guide: Guide; situation: Situation }) {
+  const a = answer(guide, situation);
+  const choice = (name: string, on: boolean, next: Situation) => (
+    <a key={name} href={`/guides/${guide.slug}?who=${next.audience}&data=${next.access}`} aria-current={on ? "true" : undefined}
+      className={`mr-2 mb-2 inline-block rounded border px-3 py-1 text-sm ${on ? "border-neutral-900 bg-neutral-900 text-white" : "border-neutral-300"}`}>
+      {name}
+    </a>
+  );
+  return (
+    <section className="mt-6">
+      <p className="text-sm font-medium">Who will use it?</p>
+      <div>{AUDIENCES.map((w) => choice(WHO[w], w === situation.audience, { ...situation, audience: w }))}</div>
+      <p className="text-sm font-medium">What will it do?</p>
+      <div>{ACCESS.map((d) => choice(DATA[d], d === situation.access, { ...situation, access: d }))}</div>
+      <div className="mt-2 rounded border border-neutral-300 p-4">
+        <h2 className="text-xl font-semibold">{a.title}</h2>
+        <p className="mt-1">Gates: {a.gates.join(", ") || "none found"}</p>
+        {!!a.more.length && <p className="font-medium">More gates apply when {a.more.join(" or ")}.</p>}
+        <p>First connection: {a.first}</p>
+        <p>Production: {a.production}</p>
+        {!!a.open.length && <p className="mt-1 text-sm text-neutral-600">Not settled: {a.open.join(", ")}</p>}
+      </div>
+    </section>
+  );
+}
+
 function Tested({ attempt }: { attempt: Attempt }) {
   return (
     <Section title="Tested">
@@ -83,11 +109,15 @@ function Tested({ attempt }: { attempt: Attempt }) {
   );
 }
 
-export function GuideView({ guide, attempt }: { guide: Guide; attempt: Attempt | null }) {
+export function GuideView({ guide, attempt, situation = DEFAULT_SITUATION }: { guide: Guide; attempt: Attempt | null; situation?: Situation }) {
   return (
     <main className="mx-auto max-w-3xl px-5 py-10 leading-relaxed">
-      <h1 className="text-3xl font-bold">{guide.app}</h1>
-      <p className="mt-1 text-sm text-neutral-500">Agent-generated, checked {guide.checkedOn}</p>
+      <p><a className="text-blue-700 underline" href="/">All guides</a></p>
+      <h1 className="mt-3 text-3xl font-bold">{guide.app}</h1>
+      <p className="mt-1 mb-2 text-sm text-neutral-500">Agent-generated, checked {guide.checkedOn}</p>
+      <CopyButton label="Copy as Markdown" text={toMarkdown(guide, situation)} />
+      {PINNED[guide.slug] && <p className="mt-2 text-sm text-neutral-600">Some official pages and statements in this guide were chosen by hand, then checked against the page.</p>}
+      <Answer guide={guide} situation={situation} />
 
       {attempt && <Tested attempt={attempt} />}
 
@@ -139,6 +169,16 @@ export function GuideView({ guide, attempt }: { guide: Guide; attempt: Attempt |
       {!!guide.milestones.length && (
         <Section title="Optional: marketplace listing">
           <ul className="space-y-2">{guide.milestones.map((c) => <li key={c.text}><Line claim={c} /></li>)}</ul>
+        </Section>
+      )}
+
+      {!!guide.liveChecks?.length && (
+        <Section title="Live page checks">
+          <ul className="space-y-1 text-sm">
+            {guide.liveChecks.map((c) => (
+              <li key={c.url}>{c.ok ? "Live" : "Not confirmed"}: {host(c.url) && <a className="text-blue-700 underline break-all" href={c.url} target="_blank" rel="noreferrer">{c.url}</a>} ({c.detail})</li>
+            ))}
+          </ul>
         </Section>
       )}
 

@@ -91,6 +91,7 @@ export type Guide = {
   blockers: { problem: string; whatToDo: Claim }[];
   attempt: Attempt | null;
   sources: string[];
+  liveChecks?: { url: string; ok: boolean; detail: string }[]; // were the relied-on pages live?
   // How many claims survived each check, to show where evidence is lost.
   stats: { pages: number; claims: number; quoted: number; onPage: number; sourced: number; community: number; unverified: number };
   model: string;

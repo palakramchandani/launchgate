@@ -12,6 +12,12 @@ import { Attempt } from "../src/schema.ts";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GuideView } from "../app/guides/[slug]/GuideView.tsx";
+import { checkLink, isPrivateAddress, refusal } from "../src/liveCheck.ts";
+import { answer } from "../src/words.ts";
+import { toMarkdown } from "../src/markdown.ts";
+import { serveGeneration, type Event } from "../src/serve.ts";
+import type { Claimed, Store } from "../src/store.ts";
+import type { Guide } from "../src/schema.ts";
 import { check, codeFrom } from "../src/oauthCheck.ts";
 
 const official = "https://developers.example.com/oauth";
@@ -379,6 +385,86 @@ test("an unverified claim shows no source link", async () => {
   const guide = await generate("Example", deps([llm(false)]));
   const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt: null }));
   assert.ok(guide.steps[0].evidence);
-  assert.ok(!html.includes("<a "));
+  assert.ok(!html.includes("developers.example.com"));
   assert.ok(!/<p[^>]*>(?:(?!<\/p>).)*<p/.test(html), "no paragraph inside a paragraph");
+});
+
+test("live checks refuse anything but public HTTPS pages on official domains", async () => {
+  const domains = ["example.com", "localtest.me"];
+  assert.equal(refusal("http://example.com/x", domains), "not HTTPS");
+  assert.equal(refusal("https://user:pw@example.com/", domains), "contains a user name or password");
+  assert.equal(refusal("https://127.0.0.1/", domains), "is a bare IP address");
+  assert.equal(refusal("https://evil.test/", domains), "not on an official domain");
+  assert.equal(refusal("https://docs.example.com/a", domains), null);
+  for (const ip of ["127.0.0.1", "10.1.2.3", "169.254.169.254", "192.168.0.1", "::1", "fd00::1", "::ffff:127.0.0.1"])
+    assert.ok(isPrivateAddress(ip), ip);
+  assert.ok(!isPrivateAddress("93.184.216.34"));
+});
+
+test("a redirect away from the official domain is not followed", async () => {
+  const asked: string[] = [];
+  const result = await checkLink("https://example.com/a", ["example.com"], async (url) => (asked.push(url), { status: 302, location: "https://evil.test/login" }));
+  assert.equal(result.ok, false);
+  assert.deepEqual(asked, ["https://example.com/a"]);
+});
+
+const memoryStore = (claim: Claimed = { result: "ok", id: 1 }) => {
+  const saved: Guide[] = [];
+  const finished: number[] = [];
+  const store: Store = {
+    get: async (slug) => saved.find((g) => g.slug === slug) ?? null,
+    list: async () => saved,
+    save: async (g) => void saved.push(g),
+    claim: async () => claim,
+    finish: async (id) => void finished.push(id),
+  };
+  return { store, saved, finished };
+};
+const serve = async (input: unknown, m: ReturnType<typeof memoryStore>, make: () => Deps = () => deps([llm(true)])) => {
+  const events: Event[] = [];
+  await serveGeneration(input, "ip", { store: m.store, deps: make, emit: (e) => events.push(e), perIp: 5, perDay: 20, fetchStatus: async () => ({ status: 200 }) });
+  return events;
+};
+
+test("a generation is saved with its live checks and releases its run", async () => {
+  const m = memoryStore();
+  const events = await serve("Example", m);
+  assert.deepEqual(events.at(-1), { type: "done", slug: "example" });
+  assert.ok(m.saved[0].liveChecks!.length);
+  assert.deepEqual(m.finished, [1]);
+});
+
+test("a saved guide is returned without using any quota", async () => {
+  const events = await serve("GitHub", memoryStore({ result: "day_limit" }), () => assert.fail("must not generate"));
+  assert.deepEqual(events, [{ type: "done", slug: "github" }]);
+});
+
+test("limits and bad input stop before any model call", async () => {
+  for (const result of ["busy", "ip_limit", "day_limit"] as const) {
+    const events = await serve("Example", memoryStore({ result }), () => assert.fail("must not generate"));
+    assert.equal(events[0].type, "error", result);
+  }
+  assert.equal((await serve("<script>", memoryStore()))[0].type, "error");
+});
+
+test("a failed generation shows no service error text and saves nothing", async () => {
+  const m = memoryStore();
+  const events = await serve("Example", m, () => ({ ...deps([llm(true)]), search: async () => { throw new Error("api.tavily.com returned 401: secret-detail"); } }));
+  assert.ok(!JSON.stringify(events).includes("secret-detail"));
+  assert.equal(m.saved.length, 0);
+  assert.deepEqual(m.finished, [1]);
+});
+
+test("Markdown copy keeps page text from adding links", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  g.steps[0].text = "Click [here](javascript:alert(1)) <img>";
+  const md = toMarkdown(g, { audience: "public", access: "read" });
+  assert.ok(!md.includes("[here](javascript"));
+  assert.ok(!md.includes("<img>"));
+});
+
+test("the answer says when more access brings more gates", async () => {
+  const g = await generate("Example", deps([llm(true)]));
+  assert.deepEqual(answer(g, { audience: "public", access: "read" }).more, ["reading sensitive data"]);
+  assert.deepEqual(answer(g, { audience: "public", access: "read_sensitive" }).more, []);
 });

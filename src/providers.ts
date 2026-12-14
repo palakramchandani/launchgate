@@ -14,13 +14,13 @@ export type Composio = (appName: string) => Promise<ComposioInfo>;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Free tiers return 429 often, so wait and retry before giving up.
-export async function post(url: string, headers: Record<string, string>, body: unknown, f: typeof fetch = fetch, waitMs = 5000): Promise<any> {
+export async function post(url: string, headers: Record<string, string>, body: unknown, f: typeof fetch = fetch, waitMs = 5000, timeoutMs = 90_000): Promise<any> {
   for (let attempt = 1; ; attempt++) {
     const res = await f(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify(body),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (res.ok) return res.json();
     const text = await res.text();
@@ -54,7 +54,7 @@ export const tavilyExtract = (key: string, f: typeof fetch = fetch): Extract => 
   return (data.results ?? []).map((r: any) => ({ url: r.url, title: "", text: r.raw_content ?? "" }));
 };
 
-export const gemini = (key: string, model: string, f: typeof fetch = fetch): Llm => ({
+export const gemini = (key: string, model: string, f: typeof fetch = fetch, timeoutMs = 90_000): Llm => ({
   name: model,
   maxInputChars: 80_000,
   async json(prompt) {
@@ -71,6 +71,8 @@ export const gemini = (key: string, model: string, f: typeof fetch = fetch): Llm
         },
       },
       f,
+      5000,
+      timeoutMs,
     );
     const text = data.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("");
     if (!text) throw new Error("Gemini returned no text");
