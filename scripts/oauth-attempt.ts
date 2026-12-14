@@ -39,7 +39,7 @@ const code = await new Promise<{ code: string } | { problem: string }>((resolve)
     server.on("error", (e) => resolve({ problem: `could not listen on port 3000: ${e.message}` }));
     servers.push(server);
   }
-  const url = authorizeUrl(app, clientId, REDIRECT, state);
+  const url = authorizeUrl(app, clientId, app.redirectUri ?? REDIRECT, state);
   console.log(`Approve the app in your browser. If it did not open:\n${url}`);
   execFile("open", [url]);
   setTimeout(() => resolve({ problem: "no callback within 5 minutes" }), 300_000).unref();
@@ -47,7 +47,7 @@ const code = await new Promise<{ code: string } | { problem: string }>((resolve)
 
 const result =
   "code" in code
-    ? await check(app, { clientId, clientSecret }, code.code, REDIRECT)
+    ? await check(app, { clientId, clientSecret }, code.code, app.redirectUri ?? REDIRECT)
     : { apiCallPassed: false, token: undefined, problem: code.problem };
 for (const s of servers) s.close();
 
@@ -64,7 +64,7 @@ const attempt = Attempt.parse({
   ...before,
   date: new Date().toISOString().slice(0, 10),
   done: add(before?.done, [
-    "code" in code && `Approved the consent screen; the callback came back to ${REDIRECT} with a matching state`,
+    "code" in code && `Approved the consent screen; the callback came back to ${app.redirectUri ?? REDIRECT} with a matching state`,
     !!t && result.apiCallPassed && `Exchanged the code for a token and GET ${app.testUrl} succeeded`,
     t?.refreshWorked === "yes" && "Refreshed the token once and the same call succeeded with the new one",
   ]),

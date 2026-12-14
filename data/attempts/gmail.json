@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-14",
+  "done": [
+    "Enabled the Gmail API in a Google Cloud project and opened the Create credentials wizard",
+    "Approved the consent screen; the callback came back to http://localhost:3000/callback with a matching state",
+    "Exchanged the code for a token and GET https://gmail.googleapis.com/gmail/v1/users/me/profile succeeded",
+    "Refreshed the token once and the same call succeeded with the new one"
+  ],
+  "stoppedAt": null,
+  "gate": null,
+  "nextAction": "Nothing needed for a working test connection.",
+  "liveCheckPassed": true,
+  "facts": [
+    "The credentials wizard asks for 'User data' (creates an OAuth client) or 'Application data' (creates a service account).",
+    "Token response included expires_in: yes. Included refresh_token: yes.",
+    "One token refresh worked: yes."
+  ],
+  "startedAt": "18:21 IST",
+  "humanSteps": [
+    "Created the Google Cloud project and enabled the Gmail API",
+    "Filled in the consent screen",
+    "Created the web OAuth client and copied the ID and secret into .env",
+    "Added my own address as a test user",
+    "Signed in and approved the consent screen"
+  ],
+  "token": {
+    "expiresIn": "yes",
+    "refreshToken": "yes",
+    "refreshWorked": "yes"
+  }
+}
