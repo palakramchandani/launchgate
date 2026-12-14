@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plan screen</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 Inter,-apple-system,"Segoe UI",sans-serif;background:#0f1020;color:#15162b;padding:24px 16px}
+.card{max-width:720px;margin:auto;background:#fff;border-radius:22px;padding:32px}
+h1{font-size:30px}h2{font-size:22px;margin-top:26px}.mut{color:#62647c}
+.tabs{display:inline-flex;background:#eeeefb;border-radius:12px;padding:4px;margin-top:14px}.tabs b{padding:8px 16px;border-radius:9px;font-size:14px}.tabs b.on{background:#5b4bff;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.tiles div{background:#f5f5fc;border-radius:14px;padding:14px}.tiles b{display:block;font-size:19px}.tiles span{font-size:13px;color:#62647c}
+ol{list-style:none;padding:0;margin-top:20px}li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #eee}
+li i{width:26px;height:26px;border-radius:50%;background:#eeeefb;display:grid;place-items:center;font:600 13px inherit;flex:none}li em{margin-left:auto;font-style:normal;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:#fff0d6;color:#7a4b00}li em.a{background:#e7e4ff;color:#3b2bd1}
+button{margin-top:22px;width:100%;font:600 16px inherit;background:#5b4bff;color:#fff;border:0;border-radius:12px;padding:14px}
+details{margin-top:16px;border-top:1px solid #eee;padding-top:14px;font-weight:600}
+@media(max-width:560px){.tiles{grid-template-columns:1fr}.card{padding:22px}}
+</style>
+<div class="card"><h1>GitHub</h1><p class="mut" style="margin-top:16px">Who will connect their GitHub account?</p><div class="tabs" style="margin-top:6px"><b class="on">Me or my team</b><b>My customers</b></div>
+<h2>You can start right away</h2><p class="mut">We found no approval step for your own account.</p>
+<p style="margin-top:14px">Time to complete the steps: <strong>about 20–60 minutes</strong> <span class="mut">(estimate)</span></p>
+<h2 style="font-size:18px">Steps</h2>
+<ol style="margin-top:6px"><li><i>1</i>Register the OAuth app<em>You do this</em></li><li><i>2</i>Generate a client secret<em>You do this</em></li><li><i>3</i>Get the user’s consent<em>You do this</em></li><li><i>4</i>Exchange the code for a token<em class="a">Your agent can</em></li><li><i>5</i>Test with a real API call<em class="a">Your agent can</em></li></ol>
+<button>Start step 1</button>
+<details><summary>Something not working?</summary></details><details><summary>Skip your own app for now?</summary></details></div></html>

@@ -1,8 +1,7 @@
 import extras from "../data/extras.json";
 import { flowWarning, hasDocs } from "./discover.ts";
 import { toMarkdown } from "./markdown.ts";
-import { PINNED } from "./pinned.ts";
-import { approvalWait, difficulty, effort, kindOf, MINUTES, missingStages, span, stepsFor } from "./plan.ts";
+import { approvalWait, difficulty, handsOn, isCode, kindOf, MINUTES, missingStages, span, stepsFor } from "./plan.ts";
 import { ACCESS, type Attempt, type Claim, type Guide } from "./schema.ts";
 import { host, isOfficial } from "./verify.ts";
 import { DATA, GATE_NAMES, launch, type Who } from "./words.ts";
@@ -24,6 +23,8 @@ export function guideView(guide: Guide, attempt: Attempt | null) {
     doneWhen: s.doneWhen,
     copy: s.copy ?? [],
     quote: s.label === "sourced" ? s.evidence!.quote : null,
+    code: isCode(s),
+    kind: kindOf(s),
     range: span(MINUTES[kindOf(s)]),
     ...line(s),
   }));
@@ -40,20 +41,18 @@ export function guideView(guide: Guide, attempt: Attempt | null) {
         name: GATE_NAMES[g.kind],
         when: g.claim.appliesTo.access.length && g.claim.appliesTo.access.length < ACCESS.length ? g.claim.appliesTo.access.map((a) => DATA[a]).join(" or ") : "",
       }));
-    const a = launch(guide, who, "any", !!attempt?.liveCheckPassed);
     const time = guide.timeToProduction;
     const applies = !time.appliesTo.audiences.length || time.appliesTo.audiences.some((x) => audiences.includes(x));
-    const production = who === "others" && applies && time.label !== "unverified" ? line(time) : null;
     const shown = stepsFor(steps, who, ownGates);
     const tested = who === "me" && !!attempt?.liveCheckPassed;
     const plan = {
       difficulty: difficulty({ app: guide.app, who, docsFound: found, gates, reviewRuledOut, tested, steps: shown }),
-      effort: effort(shown),
-      // A published figure for the audience in view; your own use only needs one if a gate applies to it.
-      wait: approvalWait(guide.app, who, gates.length, applies && (who === "others" || gates.length) && time.label !== "unverified" ? line(time) : null),
+      time: handsOn(shown),
+      // Your own use only has a wait if a gate applies to it.
+      wait: approvalWait(guide.app, gates.some((g) => g.name === GATE_NAMES.provider_review), applies && (who === "others" || gates.length) && time.label !== "unverified" ? line(time) : null),
       missing: missingStages(shown),
     };
-    return { title: a.title, good: a.good, question: a.question, open: a.open, gates, production, steps: shown, plan };
+    return { gates, steps: shown, plan };
   };
 
   return {
@@ -62,8 +61,6 @@ export function guideView(guide: Guide, attempt: Attempt | null) {
     logo: guide.composio.toolkit ?? guide.slug,
     date: guide.checkedOn,
     found,
-    handChosen: !!PINNED[guide.slug],
-    tested: !!attempt?.liveCheckPassed,
     flow: guide.flow ? { text: flowWarning(guide.flow), terms: guide.flow.terms, url: guide.flow.url } : null,
     docs,
     // Where to send the reader for a stage the guide does not cover.
@@ -72,9 +69,6 @@ export function guideView(guide: Guide, attempt: Attempt | null) {
     others: version("others"),
     gotchas: guide.gotchas.map(line),
     blockers: guide.blockers.map((b) => ({ problem: b.problem, ...line(b.whatToDo) })),
-    milestones: guide.milestones.map(line),
-    gateCheck: guide.gates.map((g) => ({ name: GATE_NAMES[g.kind], status: g.status === "not_found" ? "not found" : g.status, ...line(g.claim) })),
-    ask: guide.timeToProduction.ask ?? null,
     composio: { status: guide.composio.status, url: guide.composio.toolkit ? `https://composio.dev/auth/${encodeURIComponent(guide.composio.toolkit)}` : null },
     extra: (extras as Record<string, Extra>)[guide.slug] ?? null,
     markdown: toMarkdown(guide, { audience: "public", access: "read" }),

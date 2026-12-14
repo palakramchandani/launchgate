@@ -1,5 +1,4 @@
 import apps from "../data/apps.json";
-import { readAttempt } from "../src/deps.ts";
 import { hasDocs } from "../src/discover.ts";
 import { slugify } from "../src/generate.ts";
 import { allGuides } from "../src/library.ts";
@@ -11,9 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   // A guide without the provider's docs is not offered as a saved one.
   const guides = (await allGuides(storeFromEnv())).filter(hasDocs).sort((a, b) => a.app.localeCompare(b.app));
-  const saved = await Promise.all(
-    guides.map(async (g) => ({ slug: g.slug, app: g.app, logo: g.composio.toolkit ?? g.slug, tested: !!(await readAttempt(g.slug))?.liveCheckPassed })),
-  );
+  const saved = guides.map((g) => ({ slug: g.slug, app: g.app, logo: g.composio.toolkit ?? g.slug }));
   const made = new Set(guides.map((g) => g.slug));
   return (
     <>

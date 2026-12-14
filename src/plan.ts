@@ -9,7 +9,7 @@ export const MINUTES: Record<Kind, [number, number]> = {
   register: [5, 10],
   keys: [3, 8],
   consent: [10, 20],
-  code: [15, 45],
+  code: [10, 30],
   test: [2, 5],
   review: [60, 240],
   other: [5, 30],
@@ -57,30 +57,28 @@ type Facts = {
   steps: PlanInput[]; // the steps shown to this audience
 };
 
+// The headline of the plan screen, and one line under it.
 export function difficulty(f: Facts): Difficulty {
-  const cant = (reason: string) => ({ label: "Can't tell yet", reason });
-  const sourced = f.steps.filter((s) => s.label === "sourced").length;
+  const start = { label: "You can start right away", reason: "We found no approval step for your own account." };
+  const cant = (reason: string) => ({ label: "We couldn't find enough to say", reason });
   // A recorded real attempt settles your own use, unless a gate was found.
-  if (f.who === "me" && f.tested && !f.gates.length)
-    return { label: "Straightforward to start", reason: `Your own use, and no gate found. A real API call passed in our test. ${sourced} of ${f.steps.length} steps are confirmed by ${f.app}'s docs.` };
+  if (f.who === "me" && f.tested && !f.gates.length) return start;
   if (!f.docsFound) return cant(`We did not read an official sign-in page for ${f.app}.`);
-  const named = f.gates.map((g) => (g.when ? `${g.name.toLowerCase()} (when ${g.when})` : g.name.toLowerCase())).join(", ");
-  if (f.gates.some((g) => g.name === "Provider review"))
-    return { label: "Needs provider review", reason: `Found in ${f.app}'s pages: ${named}.` };
-  if (f.gates.length) return { label: "Extra checks needed", reason: `Found in ${f.app}'s pages: ${named}.` };
+  const review = f.gates.filter((g) => g.name === "Provider review");
+  if (review.length) {
+    // A review that only some kinds of access need must not read as one every app needs.
+    const when = review.every((g) => g.when) ? `This applies when ${review.map((g) => g.when).join(" or ")}.` : f.who === "me" ? "This applies even to your own account." : "Do this before your customers connect.";
+    return { label: `${f.app} has to review your app first`, reason: when };
+  }
+  if (f.gates.length) return { label: "There's something to sort out first", reason: `${f.gates.map((g) => g.name).join(", ")}.` };
   if (f.who === "others")
     return {
-      label: "Approval unconfirmed",
-      reason: f.reviewRuledOut
-        ? "A provider page rules out review, but no launch to customers was tested."
-        : "We found no approval gate for customers, which does not show there is none.",
+      label: `Check with ${f.app} before you launch`,
+      reason: f.reviewRuledOut ? `A page of theirs says no review is needed. Confirm it before you launch.` : "We couldn't find whether they need to approve it.",
     };
   // "Official steps" means at least one step shown here is quoted from the provider.
-  if (!sourced) return cant(`No setup step for your own use could be confirmed against ${f.app}'s docs.`);
-  return {
-    label: "Straightforward to start",
-    reason: `Your own use, and no gate found. ${sourced} of ${f.steps.length} steps are confirmed by ${f.app}'s docs.`,
-  };
+  if (!f.steps.some((s) => s.label === "sourced")) return cant(`No setup step for your own account could be confirmed against ${f.app}'s docs.`);
+  return start;
 }
 
 export const minutes = (n: number) => (n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ""}`);
@@ -89,15 +87,15 @@ export const span = ([low, high]: [number, number]) => `${minutes(low)} to ${min
 export const total = (steps: PlanInput[]) =>
   steps.reduce<[number, number]>(([low, high], s) => [low + MINUTES[kindOf(s)][0], high + MINUTES[kindOf(s)][1]], [0, 0]);
 
-/** Step counts and a total would read as the whole job, so a guide with a missing stage gets neither. */
-export function effort(steps: PlanInput[]) {
+/** A total would read as the whole job, so a guide with a missing stage gets none. */
+export function handsOn(steps: PlanInput[]) {
   if (missingStages(steps).length) return null;
-  const agent = steps.filter(isCode).length;
-  return { you: steps.length - agent, agent, time: span(total(steps)) };
+  const [low, high] = total(steps);
+  return `${low}–${high} minutes`;
 }
 
-export function approvalWait(app: string, who: Who, gates: number, published: { text: string; url: string | null; label: string } | null) {
+/** Shown only when there is something to say: a published figure, or a review with no figure. */
+export function approvalWait(app: string, reviewFound: boolean, published: { text: string; url: string | null; label: string } | null) {
   if (published?.label === "sourced" && published.url) return { text: published.text, url: published.url };
-  if (who === "me" && !gates) return { text: "No approval step found for your own use.", url: null };
-  return { text: `Not published: ask ${app}`, url: null };
+  return reviewFound ? { text: `Not published: ask ${app}`, url: null } : null;
 }

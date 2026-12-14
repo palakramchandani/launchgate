@@ -1,4 +1,5 @@
 import type { Attempt, Guide } from "../../src/schema.ts";
+import { PINNED } from "../../src/pinned.ts";
 import { host } from "../../src/verify.ts";
 
 export type Correction = {
@@ -36,6 +37,8 @@ export function AuditView({ guides, attempts, others, corrections, checks }: {
           <li key={g.slug}>
             <a className="text-blue-700 underline" href={`/guides/${g.slug}`}>{g.app}</a>:{" "}
             {attempts[g.slug] ? <a className="underline" href={`#test-${g.slug}`}>{attempts[g.slug].liveCheckPassed ? "tested, real API call passed" : "tried, no API call passed"}</a> : "not attempted"}
+            . {g.steps.filter((s) => s.label === "sourced").length} of {g.steps.length} steps confirmed by the provider&apos;s docs.
+            {PINNED[g.slug] && " Some official pages and statements were chosen by hand."}
           </li>
         ))}
       </ul>

@@ -379,12 +379,12 @@ test("a setup attempt keeps what the live check found", () => {
   assert.deepEqual(saved.humanSteps, ["Signed in"]);
 });
 
-test("test details are on the audit page, and the guide links to them", async () => {
+test("test details are on the audit page, not the guide", async () => {
   const guide = await generate("Example", deps([llm(true)]));
   const attempt = Attempt.parse({ date: "d", done: ["x"], stoppedAt: null, gate: null, nextAction: "n", liveCheckPassed: true, facts: ["Up to 10 redirect URIs."] });
   const page = renderToStaticMarkup(createElement(GuideView, { guide, attempt }));
   assert.ok(!page.includes("Up to 10 redirect URIs."));
-  assert.match(page, /href="\/audit#test-example"/);
+  assert.ok(!page.includes("/audit#test-example") && !page.includes("We set this up"), "testing notes stay on the audit page");
   const audit = renderToStaticMarkup(createElement(AuditView, { guides: [guide], attempts: { example: attempt }, others: 3, corrections: [], checks: [] }));
   assert.match(audit, /Up to 10 redirect URIs\./);
   assert.match(audit, /No provider approval was tested/);
@@ -613,7 +613,7 @@ test("a refresh-token rule is not an app review, and a custom sign-in is not cal
 test("a saved guide with nothing from the provider shows no verdict", async () => {
   const g = await generate("Example", deps([llm(false)]));
   const html = renderToStaticMarkup(createElement(GuideView, { guide: { ...g, docsFound: undefined }, attempt: null }));
-  assert.match(html, /We couldn&#x27;t find the setup docs/);
+  assert.match(html, /We couldn&#x27;t find enough to say/);
   assert.ok(!html.includes("Only you should"));
 });
 

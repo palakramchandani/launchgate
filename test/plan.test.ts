@@ -16,16 +16,16 @@ const facts = { app: "Acme", who: "me" as const, docsFound: true, gates: [], rev
 const review = { name: "Provider review", when: "" };
 
 test("difficulty follows the gates and the audience", () => {
-  assert.equal(difficulty(facts).label, "Straightforward to start");
-  assert.equal(difficulty({ ...facts, gates: [review] }).label, "Needs provider review");
-  assert.equal(difficulty({ ...facts, gates: [{ name: "ID check", when: "" }] }).label, "Extra checks needed");
-  assert.equal(difficulty({ ...facts, who: "others" }).label, "Approval unconfirmed");
-  assert.equal(difficulty({ ...facts, docsFound: false }).label, "Can't tell yet");
-  assert.equal(difficulty({ ...facts, steps: [step("Register", { label: "unverified" })] }).label, "Can't tell yet");
+  assert.equal(difficulty(facts).label, "You can start right away");
+  assert.equal(difficulty({ ...facts, gates: [review] }).label, "Acme has to review your app first");
+  assert.equal(difficulty({ ...facts, gates: [{ name: "ID check", when: "" }] }).label, "There's something to sort out first");
+  assert.equal(difficulty({ ...facts, who: "others" }).label, "Check with Acme before you launch");
+  assert.equal(difficulty({ ...facts, docsFound: false }).label, "We couldn't find enough to say");
+  assert.equal(difficulty({ ...facts, steps: [step("Register", { label: "unverified" })] }).label, "We couldn't find enough to say");
 });
 
 test("finding nothing never makes it easy for customers", () => {
-  for (const reviewRuledOut of [true, false]) assert.notEqual(difficulty({ ...facts, who: "others", reviewRuledOut }).label, "Straightforward to start");
+  for (const reviewRuledOut of [true, false]) assert.notEqual(difficulty({ ...facts, who: "others", reviewRuledOut }).label, "You can start right away");
 });
 
 test("each step has one type, and unknown ones are other", () => {
@@ -38,53 +38,55 @@ test("each step has one type, and unknown ones are other", () => {
 });
 
 test("the time is the sum of the step ranges", () => {
-  assert.deepEqual(total([step("Register the app"), step("Implement OAuth"), step("Submit for Review")]), [80, 295]);
-  assert.equal(span([80, 295]), "1 h 20 min to 4 h 55 min");
+  assert.deepEqual(total([step("Register the app"), step("Implement OAuth"), step("Submit for Review")]), [75, 280]);
+  assert.equal(span([75, 280]), "1 h 15 min to 4 h 40 min");
 });
 
 test("a stage with no step is reported", () => {
   assert.deepEqual(missingStages([step("Register the app", { text: "Copy the client ID and set the callback URL." })]), ["Sign-in and token code", "Test call"]);
 });
 
-test("an approval wait is the provider's figure or a question, never a guess", () => {
+test("an approval wait is shown only for a published figure or a found review", () => {
   const figure = { text: "10 days", url: "https://acme.test/review", label: "sourced" };
-  assert.deepEqual(approvalWait("Acme", "others", 1, figure), { text: "10 days", url: figure.url });
-  assert.equal(approvalWait("Acme", "others", 0, null).text, "Not published: ask Acme");
-  assert.equal(approvalWait("Acme", "others", 1, { ...figure, label: "community" }).text, "Not published: ask Acme");
-  assert.equal(approvalWait("Acme", "me", 0, null).text, "No approval step found for your own use.");
+  assert.deepEqual(approvalWait("Acme", false, figure), { text: "10 days", url: figure.url });
+  assert.equal(approvalWait("Acme", true, null)!.text, "Not published: ask Acme");
+  assert.equal(approvalWait("Acme", true, { ...figure, label: "community" })!.text, "Not published: ask Acme");
+  assert.equal(approvalWait("Acme", false, null), null);
 });
 
 test("saved guides get a plan per audience", async () => {
   const gmail = await view("gmail");
-  assert.equal(gmail.others.plan.difficulty.label, "Needs provider review");
+  assert.equal(gmail.others.plan.difficulty.label, "Gmail has to review your app first");
   assert.deepEqual([gmail.me.plan.missing, gmail.others.plan.missing], [[], []]);
-  assert.equal((await view("linear")).others.plan.difficulty.label, "Approval unconfirmed");
+  assert.equal((await view("linear")).others.plan.difficulty.label, "Check with Linear before you launch");
   const github = await view("github");
-  assert.equal(github.me.plan.difficulty.label, "Straightforward to start");
-  assert.deepEqual([github.me.plan.effort!.you, github.me.plan.effort!.agent], [3, 2]);
-  assert.equal(github.others.plan.wait.text, "Not published: ask GitHub");
+  assert.equal(github.me.plan.difficulty.label, "You can start right away");
+  assert.equal(github.me.plan.time, "22–58 minutes");
+  assert.equal(github.others.plan.wait, null);
 });
 
-test("the plan screen shows effort, estimate and wait", async () => {
+test("the plan screen is a numbered list without testing notes or a gate check", async () => {
   const html = renderToStaticMarkup(createElement(GuideView, { guide: (await fileGuide("github"))!, attempt: null }));
-  assert.match(html, /You: (<!-- -->)?3/);
-  assert.match(html, /estimate/);
+  const text = html.replaceAll("<!-- -->", "");
+  assert.match(text, /about 22–58 minutes/);
+  assert.match(text, /You do this/);
+  assert.match(text, /Your agent can/);
+  for (const gone of [/Approval wait/, /Gate check/, /chosen by hand/, /in our test/, /steps confirmed/, /10 min to/]) assert.ok(!gone.test(text), String(gone));
 });
 
-test("a guide with a missing stage has no total or step count, only per-step ranges", async () => {
+test("a guide with a missing stage gets no total", async () => {
   const guide = (await fileGuide("outlook"))!;
-  assert.equal(guideView(guide, null).me.plan.effort, null);
+  assert.equal(guideView(guide, null).me.plan.time, null);
   const html = renderToStaticMarkup(createElement(GuideView, { guide, attempt: null }));
   assert.match(html, /Incomplete guide: time not estimated/);
-  assert.ok(!html.includes("You: ") && !html.includes("Hands-on time"));
-  assert.match(html, /\d+ min to/);
+  assert.match(html, /Unconfirmed/);
 });
 
-test("a passed real test makes your own use straightforward, unless a gate was found", () => {
+test("a passed real test lets you start, unless a gate was found", () => {
   const tried = { ...facts, tested: true, steps: [step("Register the app", { label: "unverified" })] };
-  assert.equal(difficulty(tried).label, "Straightforward to start");
-  assert.equal(difficulty({ ...tried, gates: [review] }).label, "Needs provider review");
-  assert.equal(difficulty({ ...tried, who: "others" }).label, "Approval unconfirmed");
+  assert.equal(difficulty(tried).label, "You can start right away");
+  assert.equal(difficulty({ ...tried, gates: [review] }).label, "Acme has to review your app first");
+  assert.equal(difficulty({ ...tried, who: "others" }).label, "Check with Acme before you launch");
 });
 
 test("a price for agents does not settle payment", async () => {

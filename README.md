@@ -10,9 +10,9 @@ Creating an OAuth client takes minutes. Being allowed to serve other people can 
 
 Each guide answers, separately for your own use and for customers:
 
-- **Difficulty**, with the reason. "Straightforward to start" is only ever said about your own use, where no gate was found and either a step is confirmed by the provider's docs or our real test passed.
-- **Effort and hands-on time:** your steps, the agent's steps, and an estimated range for each.
-- **Approval wait:** the provider's published figure with its source, or "Not published".
+- **A plain headline**, such as "You can start right away". That one is only ever said about your own use, where no gate was found and either a step is confirmed by the provider's docs or our real test passed.
+- **Steps and time:** one list marked for you or your agent, with an estimated total; each step screen shows its own range.
+- **Approval wait:** the provider's published figure with its source, or "Not published" when a review was found.
 - **Requirements**, each linked to its source or marked unconfirmed, and any setup stage the docs did not give us.
 - **Who does what**, with a prompt for your coding agent.
 
@@ -41,7 +41,7 @@ GitHub, Notion and Gmail each completed sign-in, token exchange, a real API call
 
 ## Limitations
 
-- **Time figures are our estimates**, a fixed range per type of step, not measurements or provider figures. A guide missing a setup stage shows no total and no step count, only the range on each step.
+- **Time figures are our estimates**, a fixed range per type of step, not measurements or provider figures. A guide missing a setup stage shows no total; each step screen still has its own range.
 - **Missing setup stages** in the committed guides:
   - Outlook: keys, redirect URL, sign-in code, test call
   - Calendly: keys, redirect URL, test call
@@ -50,9 +50,15 @@ GitHub, Notion and Gmail each completed sign-in, token exchange, a real API call
 - **Unconfirmed steps** (no checked official quote):
   - All steps: HubSpot, Typeform
   - Some steps: Asana (API call), Calendly (sandbox app), Gmail (consent screen), Notion (create integration), Outlook (register app; permissions is not from the provider)
-- **Generated guides** vary between runs, are weaker when free model quotas run out, and are not listed above. Generation is limited to 5 per visitor and 60 a day.
+- **Generated guides** vary between runs, are weaker when free model quotas run out, and are not listed above. Generation is limited to 15 per visitor and 60 a day.
 - **Quote matching does not remove errors**, and "Not published" means not found in the pages read.
 - **Policies change.** Each guide shows the date it was checked.
+
+## Future scope
+
+- A full gate check: payment, sales call, ID check, CAPTCHA and domain verification, each settled or ruled out with evidence.
+- Filling the incomplete guides.
+- A person checking the claims; none has been checked yet.
 
 ## Run it
 

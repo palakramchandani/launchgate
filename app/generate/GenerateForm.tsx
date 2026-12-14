@@ -29,7 +29,7 @@ export function GenerateForm({ initial }: { initial: string }) {
           if (event.type === "step") setSteps((s) => [...s, event.text]);
           else {
             finished = true;
-            if (event.type === "done") return location.assign(`/guides/${event.slug}`);
+            if (event.type === "done") return location.replace(`/guides/${event.slug}`);
             setError(event.text);
           }
         }

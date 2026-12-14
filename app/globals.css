@@ -38,13 +38,17 @@ label { display: block; margin-top: 16px; font-weight: 600; }
 .chip { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #d9d9e8; border-radius: 30px; padding: 7px 13px; font-size: 14px; font-weight: 500; }
 .chip:hover { border-color: #5b4bff; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; margin-bottom: 14px; }
-.tick { color: #17a865; font-weight: 700; }
-.facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin-top: 16px; }
-.facts dt { font-weight: 600; }
-.can { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-.can > div { border-radius: 14px; padding: 14px; font-size: 14px; }
-.ok-a { background: #eeebff; } .ok-h { background: #fff3dc; }
-@media (max-width: 560px) { .can { grid-template-columns: 1fr; } .card { padding: 22px; } }
+.ask { margin-top: 14px; }
+.tabs { display: inline-flex; flex-wrap: wrap; background: #eeeefb; border-radius: 12px; padding: 4px; margin-top: 6px; }
+.tabs button { padding: 8px 16px; border-radius: 9px; font-size: 14px; color: #2c2a63; }
+.tabs button.on { background: #5b4bff; color: #fff; }
+.card ol.steps { list-style: none; padding: 0; margin-top: 4px; }
+.steps li { display: flex; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid #eee; margin: 0; }
+.steps i { width: 26px; height: 26px; border-radius: 50%; background: #eeeefb; display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 13px; flex: none; }
+.steps em { margin-left: auto; flex: none; font-style: normal; font-size: 12px; font-weight: 700; border-radius: 20px; padding: 3px 10px; background: #fff0d6; color: #7a4b00; }
+.steps em.ag { background: #e7e4ff; color: #3b2bd1; }
+.wide { width: 100%; margin-top: 22px; padding: 14px; }
+@media (max-width: 560px) { .card { padding: 22px; } }
 textarea { width: 100%; height: 190px; margin-top: 10px; border: 2px solid #e6e6f0; border-radius: 12px; padding: 12px; font: 12.5px/1.5 ui-monospace, monospace; background: #fafaff; resize: vertical; }
 .logo { display: inline-grid; place-items: center; width: 22px; height: 22px; font-weight: 700; vertical-align: middle; }
 .logo img { width: 100%; height: 100%; object-fit: contain; }

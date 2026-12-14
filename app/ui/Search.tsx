@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { Logo } from "./Logo.tsx";
 
-export type Saved = { slug: string; app: string; logo: string; tested: boolean };
+export type Saved = { slug: string; app: string; logo: string };
 
 export function Search({ saved, more }: { saved: Saved[]; more: string[] }) {
   const [q, setQ] = useState("");
@@ -25,13 +25,13 @@ export function Search({ saved, more }: { saved: Saved[]; more: string[] }) {
       </form>
       <div className="chips">
         {match.map((s) => (
-          <a key={s.slug} className="chip" href={`/guides/${s.slug}`} title={s.tested ? "Agent-generated, setup tested" : "Agent-generated"}>
-            <Logo slug={s.logo} app={s.app} />{s.app}{s.tested && <span className="tick"> ✓</span>}
+          <a key={s.slug} className="chip" href={`/guides/${s.slug}`} title="Agent-generated">
+            <Logo slug={s.logo} app={s.app} />{s.app}
           </a>
         ))}
         {!match.length && <p className="mut">No saved guide for “{q}”. Press Go to generate one now.</p>}
       </div>
-      <p className="small mut center">✓ means we set it up ourselves. Every guide is agent-generated.</p>
+      <p className="small mut center">Every guide is agent-generated.</p>
       {!!later.length && (
         <details>
           <summary>Not generated yet ({later.length})</summary>
